@@ -1,119 +1,372 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Embu Ferragens e Madeiras - Otimizador de Corte</title>
-    <style>
-        * { box-sizing: border-box; }
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #0f172a;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-        #loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            color: #ffffff;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
-        }
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-top: 4px solid #3b82f6;
-            border-radius: 50%;
-            animation: spin 0.9s linear infinite;
-            margin-bottom: 20px;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .logo-title {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            margin-bottom: 6px;
-            color: #f8fafc;
-        }
-        .sub-title {
-            font-size: 14px;
-            color: #94a3b8;
-            margin-bottom: 24px;
-        }
-        .wake-action {
-            display: none;
-            margin-top: 15px;
-            background: #2563eb;
-            color: #ffffff;
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        .wake-action:hover {
-            background: #1d4ed8;
-        }
-        iframe {
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            display: block;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embu Ferragens e Madeiras — Otimizador de Corte Industrial</title>
+  <meta name="description" content="Sistema inteligente de plano de corte guilhotinado 2 estágios para seccionadora Tecmatic FIT 2.9, orçamento de MDF Branco TX, fita de borda e pedido direto no WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/web/styles.css" />
 </head>
 <body>
-    <div id="loader">
-        <div class="spinner"></div>
-        <div class="logo-title">🪵 Embu Ferragens & Madeiras</div>
-        <div class="sub-title">Carregando sistema inteligente de planos de corte...</div>
-        <a id="wakeBtn" class="wake-action" href="https://embu-ferragens-corte-9y3oqppzkj6auebkbufwbt.streamlit.app/" target="_blank">
-            Abrir Conexão Direta
-        </a>
+
+  <!-- TOPBAR FULL-WIDTH -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🪵</div>
+        <div>
+          <h1>Embu Ferragens &amp; Madeiras</h1>
+          <div class="brand-sub">Otimizador de Corte 2 Estágios • Seccionadora Tecmatic FIT 2.9 • Embu das Artes - SP</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span> Online 24h • Edge Cloudflare</span>
+        <button class="btn btn-secondary btn-sm" id="btnOpenAdmin">🔒 Painel da Loja</button>
+      </div>
     </div>
+  </header>
 
-    <iframe 
-        id="appFrame"
-        src="https://embu-ferragens-corte-9y3oqppzkj6auebkbufwbt.streamlit.app/?embed=true" 
-        allow="fullscreen; clipboard-write; camera" 
-        loading="eager"
-        onload="hideLoader()">
-    </iframe>
+  <!-- MAIN SHELL FULL-WIDTH -->
+  <div class="app-shell">
 
-    <script>
-        function hideLoader() {
-            const loader = document.getElementById('loader');
-            if (loader) {
-                loader.style.opacity = '0';
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                }, 500);
-            }
-        }
+    <!-- SIDEBAR TÉCNICA DA MÁQUINA -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">⚙️ Calibração da Oficina</div>
 
-        // Se demorar mais de 10 segundos para carregar (ex: servidor acordando), exibe botão de auxílio
-        setTimeout(() => {
-            const btn = document.getElementById('wakeBtn');
-            if (btn && document.getElementById('loader').style.display !== 'none') {
-                btn.style.display = 'inline-block';
-            }
-        }, 10000);
-    </script>
+        <div class="field">
+          <label>Dimensão da Chapa (mm)</label>
+          <select id="presetChapa">
+            <option value="2750x1850" selected>2750 × 1850 mm (Padrão Loja)</option>
+            <option value="2750x1830">2750 × 1830 mm</option>
+            <option value="custom">Personalizada...</option>
+          </select>
+        </div>
+
+        <div class="grid-2" id="customChapaWrap" style="display:none;">
+          <div class="field"><label>Comp. (mm)</label><input type="number" id="inputChapaW" value="2750" /></div>
+          <div class="field"><label>Larg. (mm)</label><input type="number" id="inputChapaH" value="1850" /></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Serra / Kerf (mm)</label>
+            <input type="number" id="inputKerf" value="4" min="1" max="10" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Refilo Borda (mm)</label>
+            <input type="number" id="inputRefilo" value="10" min="0" max="30" step="1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Retalho Mínimo Útil (mm)</label>
+          <input type="number" id="inputRetalho" value="150" min="50" max="600" step="10" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkRotacao" checked />
+          <span>Permitir girar peças (Branco TX sem veio)</span>
+        </label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">🪚 Regras Ativas da Serra</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.65;">
+          • Máquina: <b style="color:#f8fafc;">Tecmatic FIT 2.9</b><br />
+          • 1º Corte: <b style="color:#f8fafc;">Tiras no comprimento (2,75m)</b><br />
+          • Estoque: <b style="color:#f8fafc;">MDF Branco TX (6, 15, 18mm)</b><br />
+          • Fita: <b style="color:#f8fafc;">0.40 mm Hot-Melt</b>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">📞 Atendimento Direto</div>
+        <a href="https://wa.me/5511952811775?text=Ol%C3%A1%21+Gostaria+de+um+or%C3%A7amento+de+cortes+na+Embu+Ferragens." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="width:100%;">
+          📲 WhatsApp (11) 95281-1775
+        </a>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- ABAS -->
+      <nav class="tabs-bar">
+        <button class="tab-btn active" data-tab="pedido">📋 1. Pedido &amp; Peças</button>
+        <button class="tab-btn" data-tab="mapa">📐 2. Mapa do Corte</button>
+        <button class="tab-btn" data-tab="roteiro">🪚 3. Roteiro da Serra</button>
+        <button class="tab-btn" data-tab="checkout">💳 4. Orçamento, Pix &amp; WhatsApp</button>
+        <button class="tab-btn" data-tab="loja">🏬 5. A Loja Física</button>
+      </nav>
+
+      <!-- ABA 1: PEDIDO & PEÇAS -->
+      <section class="tab-panel active" id="tab-pedido">
+
+        <!-- Seletor de Método de Entrada -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧩 Como deseja informar as peças?</div>
+              <div class="card-subtitle">Digite manualmente, cole uma lista do WhatsApp, envie foto ou gere um móvel completo</div>
+            </div>
+            <div style="min-width:260px;">
+              <select id="selectMaterial" aria-label="Material de MDF"></select>
+            </div>
+          </div>
+
+          <div class="mode-pills">
+            <button class="mode-pill active" data-mode="manual">✍️ Cadastro Manual</button>
+            <button class="mode-pill" data-mode="texto">💬 Colar Texto / WhatsApp</button>
+            <button class="mode-pill" data-mode="foto">📷 Foto do Caderno / Print</button>
+            <button class="mode-pill" data-mode="movel">🪑 Projeto de Móvel</button>
+          </div>
+
+          <!-- MODO 1: MANUAL -->
+          <div class="mode-section" id="mode-manual">
+            <div class="quick-add-grid">
+              <div class="field" style="margin:0;">
+                <label>Nome da Peça</label>
+                <input type="text" id="qaNome" placeholder="Ex: Lateral, Porta, Fundo..." />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Comp. (mm)</label>
+                <input type="number" id="qaComp" value="800" min="20" max="2730" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Larg. (mm)</label>
+                <input type="number" id="qaLarg" value="500" min="20" max="1830" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Qtd.</label>
+                <input type="number" id="qaQtd" value="2" min="1" max="500" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Fita de Borda</label>
+                <select id="qaFita">
+                  <option value="Sem fita">Sem fita</option>
+                  <option value="1 Comprimento" selected>1 Comprimento</option>
+                  <option value="2 Comprimentos">2 Comprimentos</option>
+                  <option value="4 Lados">4 Lados</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" id="btnAddPiece" style="height:40px;">➕ Adicionar</button>
+            </div>
+          </div>
+
+          <!-- MODO 2: TEXTO -->
+          <div class="mode-section" id="mode-texto" style="display:none;">
+            <div class="field">
+              <label>Cole a lista de medidas do cliente (aceita em cm como 185x50 ou mm como 1850x500)</label>
+              <textarea id="txtWhatsApp" rows="5" placeholder="Exemplo:&#10;2- 185x50 1C&#10;2- 135x50 1C&#10;3- 132x48 1C&#10;3 portas 184x44.5 4L"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnParseTextoLocal">⚡ Ler Medidas Instantaneamente</button>
+              <button class="btn btn-secondary" id="btnParseTextoIa">✨ Ler com Inteligência Artificial</button>
+            </div>
+          </div>
+
+          <!-- MODO 3: FOTO -->
+          <div class="mode-section" id="mode-foto" style="display:none;">
+            <div class="banner-info">📷 Tire foto do caderno ou envie um print do WhatsApp. A Inteligência Artificial converte tudo automaticamente para milímetros na tabela abaixo.</div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+              <input type="file" id="inputFotoLista" accept="image/*" style="max-width:340px;" />
+              <button class="btn btn-primary" id="btnParseFotoIa">✨ Ler Foto com Inteligência Artificial</button>
+            </div>
+          </div>
+
+          <!-- MODO 4: MÓVEL PARAMÉTRICO -->
+          <div class="mode-section" id="mode-movel" style="display:none;">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+              <input type="file" id="inputFotoMovel" accept="image/*" style="max-width:320px;" />
+              <button class="btn btn-secondary" id="btnAnalisarMovelIa">🔍 Analisar Foto do Móvel com IA</button>
+            </div>
+            <div class="banner-info" id="movelDiagnostico" style="display:none;"></div>
+
+            <div class="grid-4">
+              <div class="field"><label>Largura Total (mm)</label><input type="number" id="movLargura" value="1200" /></div>
+              <div class="field"><label>Altura Total (mm)</label><input type="number" id="movAltura" value="850" /></div>
+              <div class="field"><label>Profundidade (mm)</label><input type="number" id="movProf" value="550" /></div>
+              <div class="field">
+                <label>Espessura MDF</label>
+                <select id="movEsp"><option value="15" selected>15 mm</option><option value="18">18 mm</option></select>
+              </div>
+              <div class="field"><label>Portas de Giro</label><input type="number" id="movPortas" value="2" min="0" max="8" /></div>
+              <div class="field"><label>Gavetas</label><input type="number" id="movGavetas" value="0" min="0" max="10" /></div>
+              <div class="field"><label>Prateleiras</label><input type="number" id="movPrats" value="1" min="0" max="10" /></div>
+              <div class="field"><label>Rodapé (mm)</label><input type="number" id="movRodape" value="100" min="0" max="200" /></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <label class="checkbox-row"><input type="checkbox" id="movFundo" checked /><span>Incluir fundo traseiro (MDF 6mm)</span></label>
+              <button class="btn btn-primary" id="btnExplodirMovel">📐 Calcular e Explodir Peças do Móvel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela de Peças -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📋 Lista de Peças do Pedido</div>
+              <div class="card-subtitle" id="piecesSummary">Carregando...</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="btnCarregarExemplo">📦 Carregar Exemplo</button>
+              <button class="btn btn-danger btn-sm" id="btnLimparLista">🗑️ Limpar Lista</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="pieces-table">
+              <thead>
+                <tr>
+                  <th style="min-width:170px;">Descrição da Peça</th>
+                  <th style="width:120px;">Comp. (mm)</th>
+                  <th style="width:120px;">Larg. (mm)</th>
+                  <th style="width:90px;">Qtd.</th>
+                  <th style="width:165px;">Fita de Borda</th>
+                  <th style="width:52px;"></th>
+                </tr>
+              </thead>
+              <tbody id="piecesTbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:18px;">
+            <button class="btn btn-cta" id="btnOtimizar">🚀 OTIMIZAR CORTE &amp; GERAR ORÇAMENTO</button>
+          </div>
+
+          <div id="resultBanner"></div>
+        </div>
+
+      </section>
+
+      <!-- ABA 2: MAPA DO CORTE -->
+      <section class="tab-panel" id="tab-mapa">
+        <div id="mapaContent"></div>
+      </section>
+
+      <!-- ABA 3: ROTEIRO DA SERRA -->
+      <section class="tab-panel" id="tab-roteiro">
+        <div id="roteiroContent"></div>
+      </section>
+
+      <!-- ABA 4: CHECKOUT & PIX -->
+      <section class="tab-panel" id="tab-checkout">
+        <div id="checkoutContent"></div>
+      </section>
+
+      <!-- ABA 5: A LOJA FÍSICA -->
+      <section class="tab-panel" id="tab-loja">
+        <div class="card" style="background:linear-gradient(135deg,#162033 0%,#0f172a 100%);">
+          <h2 style="color:var(--accent);font-size:1.45rem;margin-bottom:6px;">🏬 Embu Ferragens e Madeiras</h2>
+          <p style="color:var(--text-muted);font-size:0.95rem;">
+            A sua parceira completa em marcenaria: corte computadorizado de MDF na seccionadora Tecmatic FIT 2.9, colagem de fita de borda Hot-Melt e balcão completo de ferragens em Embu das Artes e região.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">📍 Onde Estamos &amp; Como Chegar</div>
+              <p style="color:#cbd5e1;font-size:0.92rem;line-height:1.7;margin-bottom:14px;">
+                <b>Endereço:</b> Rua Augusto de Almeida Batista, 1942<br />
+                <b>Bairro:</b> Jardim Vazame<br />
+                <b>Cidade:</b> Embu das Artes - SP &nbsp;|&nbsp; <b>CEP:</b> 06826-060
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="https://www.google.com/maps/search/?api=1&query=Rua+Augusto+de+Almeida+Batista+1942+Embu+das+Artes+SP" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Abrir no Google Maps</a>
+                <a href="https://waze.com/ul?q=Rua+Augusto+de+Almeida+Batista+1942+Embu+das+Artes" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🚗 Navegar pelo Waze</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">🕒 Horário de Funcionamento</div>
+              <div class="invoice-row"><span>Segunda a Sexta-feira</span><b style="color:#4ade80;">08:00 às 17:30</b></div>
+              <div class="invoice-row"><span>Sábado</span><b style="color:#4ade80;">08:00 às 12:00</b></div>
+              <div class="invoice-row"><span>Domingo e Feriados</span><b style="color:#f87171;">Fechado</b></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">📞 Fale Direto Conosco</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="https://wa.me/5511952811775?text=Ol%C3%A1%21+Gostaria+de+um+or%C3%A7amento+de+chapas+e+cortes+da+Embu+Ferragens." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="width:auto;">📲 WhatsApp: (11) 95281-1775</a>
+                <a href="tel:11978057030" class="btn btn-secondary btn-sm">📞 Fixo: (11) 97805-7030</a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">🪚 Serviços Especializados</div>
+              <div style="display:flex;flex-direction:column;gap:14px;font-size:0.9rem;">
+                <div>
+                  <div style="color:var(--accent);font-weight:700;">✂️ Corte Industrial na Seccionadora Tecmatic FIT 2.9</div>
+                  <div style="color:var(--text-muted);">Cortes no esquadro exato com lâmina industrial de 4.0mm e riscador, sem lascas e tiras longitudinais de 2,75m.</div>
+                </div>
+                <div>
+                  <div style="color:var(--accent);font-weight:700;">📏 Filetagem &amp; Colagem de Fita de Borda 0.40mm</div>
+                  <div style="color:var(--text-muted);">Colagem térmica Hot-Melt com fita Branco TX 0.40mm para acabamento limpo e proteção contra umidade.</div>
+                </div>
+                <div>
+                  <div style="color:var(--accent);font-weight:700;">🪵 Estoque Pronta-Entrega MDF Branco TX</div>
+                  <div style="color:var(--text-muted);">Chapas padrão 2750 × 1850 mm nas espessuras 6mm (fundos), 15mm e 18mm.</div>
+                </div>
+                <div>
+                  <div style="color:var(--accent);font-weight:700;">🔩 Balcão Completo de Ferragens</div>
+                  <div style="color:var(--text-muted);">Dobradiças slow-motion, corrediças telescópicas e invisíveis, puxadores perfil, parafusos e colas.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:8px;">🚚 Região de Atendimento &amp; Entrega</div>
+              <div class="city-tags">
+                <span class="city-tag">Embu das Artes</span>
+                <span class="city-tag">Taboão da Serra</span>
+                <span class="city-tag">Itapecerica da Serra</span>
+                <span class="city-tag">Cotia</span>
+                <span class="city-tag">Zona Sul / Grande SP</span>
+              </div>
+              <p style="color:var(--text-muted);font-size:0.86rem;">
+                🚗 <b>Retirada na loja:</b> Carregamento facilitado para carretinhas, pick-ups e furgões.<br />
+                📦 <b>Entrega na obra/marcenaria:</b> Motorista parceiro na região.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL PAINEL ADMIN -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-dialog">
+      <div class="card-header">
+        <div class="card-title">🔒 Painel Administrativo — Embu Ferragens</div>
+        <button class="btn btn-secondary btn-sm" id="btnCloseAdmin">✕ Fechar</button>
+      </div>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    🏬 <b>Embu Ferragens e Madeiras</b> — Rua Augusto de Almeida Batista, 1942, Jd. Vazame, Embu das Artes - SP<br />
+    📞 WhatsApp: (11) 95281-1775 &nbsp;|&nbsp; Fixo: (11) 97805-7030 &nbsp;|&nbsp; 🕒 Seg a Sex: 08:00 às 17:30 • Sáb: 08:00 às 12:00<br />
+    <span style="font-size:0.75rem;color:var(--text-dim);">Sistema Nativo de Otimização de Corte • Infraestrutura Edge Cloudflare (Online 24h)</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- QRCodeJS (leve) com fallback automático em web/pix.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="/web/solver.js"></script>
+  <script src="/web/pix.js"></script>
+  <script src="/web/app.js"></script>
 </body>
 </html>
