@@ -657,6 +657,172 @@
     return { sobras, aprovPct: Number(aprovPct) };
   }
 
+  /**
+   * Gera uma ÚNICA imagem PNG unificada contendo TODAS as chapas desenhadas +
+   * Roteiro completo de corte (Estágio 1 e Estágio 2) para envio direto no WhatsApp.
+   */
+  function renderGuiaCompletoCanvas(canvas, result, opts = {}) {
+    const {
+      cliente = 'Marceneiro / Cliente',
+      seccionadora = 'Tecmatic FIT 2.9',
+      retalhoMin = 150,
+    } = opts;
+
+    const totalChapas = result.chapas.length;
+    const sheetCanvases = [];
+    const sheetGuideHeights = [];
+
+    for (let i = 0; i < totalChapas; i++) {
+      const ch = result.chapas[i];
+      const cortes = result.cortesPorChapa[i] || [];
+      const tmp = document.createElement('canvas');
+      renderChapaCanvas(tmp, ch, {
+        chapaW: result.chapaW,
+        chapaH: result.chapaH,
+        refilo: result.refilo,
+        kerf: result.kerf,
+        chapaIdx: i + 1,
+        totalChapas,
+        materialNome: result.material,
+        retalhoMin,
+        cortes,
+      });
+      sheetCanvases.push(tmp);
+
+      const c1 = cortes.filter((c) => c.estagio === 1);
+      const c2 = cortes.filter((c) => c.estagio === 2);
+      const maxRows = Math.max(c1.length || 1, c2.length || 1);
+      sheetGuideHeights.push(62 + maxRows * 22 + 18);
+    }
+
+    const width = sheetCanvases[0] ? sheetCanvases[0].width : 1440;
+    const headerH = 104;
+    const footerH = 74;
+    const gapBetweenSheets = 28;
+
+    let totalH = headerH + footerH;
+    for (let i = 0; i < totalChapas; i++) {
+      totalH += sheetCanvases[i].height + sheetGuideHeights[i] + gapBetweenSheets;
+    }
+
+    canvas.width = width;
+    canvas.height = totalH;
+    const ctx = canvas.getContext('2d');
+
+    // Fundo geral
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, width, totalH);
+
+    // Cabeçalho unificado
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, width, headerH);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, headerH);
+    ctx.lineTo(width, headerH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '800 26px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText('EMBU FERRAGENS & MADEIRAS — GUIA DO PLANO DE CORTE', 40, 42);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 16px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText(
+      `Cliente: ${cliente}  |  Material: ${result.material}  |  ${totalChapas} chapa(s)  |  ${result.totalPecas} peças  |  Aproveitamento: ${result.aprovGlobal.toFixed(1)}%`,
+      40,
+      72
+    );
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText(
+      `Máquina: ${seccionadora} • Chapa ${result.chapaW}×${result.chapaH}mm • Serra ${result.kerf}mm • Refilo ${result.refilo}mm • Fita: ${result.fitaMetros.toFixed(1)}m`,
+      40,
+      93
+    );
+
+    // Desenha cada chapa + seu roteiro de cortes
+    let curY = headerH + 16;
+    for (let i = 0; i < totalChapas; i++) {
+      const sCanvas = sheetCanvases[i];
+      ctx.drawImage(sCanvas, 0, curY);
+      curY += sCanvas.height;
+
+      // Bloco de roteiro da serra para esta chapa
+      const gH = sheetGuideHeights[i];
+      const cortes = result.cortesPorChapa[i] || [];
+      const c1 = cortes.filter((c) => c.estagio === 1);
+      const c2 = cortes.filter((c) => c.estagio === 2);
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(40, curY + 6, width - 80, gH - 12);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, curY + 6, width - 80, gH - 12);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 16px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillText(`ROTEIRO DA SERRA — CHAPA #${i + 1} (${cortes.length} cortes na ${seccionadora})`, 60, curY + 32);
+
+      const col1X = 60;
+      const col2X = Math.floor(width / 2) + 20;
+
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '700 14px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillText('FASE 1 — Tiras Longitudinais (Ponta a Ponta):', col1X, curY + 56);
+
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('FASE 2 — Destopos nas Tiras:', col2X, curY + 56);
+
+      ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      if (c1.length === 0) {
+        ctx.fillText('• Faixa única na altura útil da chapa', col1X, curY + 78);
+      } else {
+        c1.forEach((c, idx) => {
+          ctx.fillText(`• Passo ${c.ordem}: Corte horizontal em Y = ${c.y1} mm`, col1X, curY + 78 + idx * 22);
+        });
+      }
+
+      if (c2.length === 0) {
+        ctx.fillText('• Sem destopos adicionais', col2X, curY + 78);
+      } else {
+        c2.forEach((c, idx) => {
+          ctx.fillText(
+            `• Passo ${c.ordem}: Destopar em X = ${c.x1} mm (faixa Y=${c.y1}–${c.y2} mm)`,
+            col2X,
+            curY + 78 + idx * 22
+          );
+        });
+      }
+
+      curY += gH + gapBetweenSheets - 12;
+    }
+
+    // Rodapé com aviso de confirmação de preços
+    const footY = totalH - footerH;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, footY, width, footerH);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 14px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText(
+      '⚠ AVISO: Plano de corte gratuito. Os preços de MDF, corte, fita e frete são estimados e devem ser confirmados no atendimento da loja.',
+      40,
+      footY + 28
+    );
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText(
+      'Embu Ferragens e Madeiras • WhatsApp: (11) 95281-1775 • Rua Augusto de Almeida Batista, 1942 — Embu das Artes - SP • www.embuferragens.com.br',
+      40,
+      footY + 54
+    );
+
+    return canvas;
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -796,6 +962,7 @@
     retangulosMaximais,
     selecionarSemSobreposicao,
     renderChapaCanvas,
+    renderGuiaCompletoCanvas,
     explodirMovelParametrico,
     parseTextoLocal,
   };

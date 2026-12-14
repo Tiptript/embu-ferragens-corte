@@ -8,7 +8,7 @@
 
   const DEFAULT_CONFIG = {
     admin_senha_hash: 'embu2026',
-    proteger_motor_antes_whatsapp: true,
+    proteger_motor_antes_whatsapp: false,
     whatsapp_loja: '5511952811775',
     pix_chave: '123vini.dias@gmail.com',
     pix_titular: 'VINICIUS DIAS',
@@ -37,7 +37,7 @@
     { id: 'P4', nome: 'Porta de Giro', comprimento_mm: 1840, largura_mm: 445, quantidade: 3, fita: '4 Lados' },
   ];
 
-  const STORAGE_KEY_CFG = 'embu_ferragens_config_v2';
+  const STORAGE_KEY_CFG = 'embu_ferragens_config_v3';
   const STORAGE_KEY_LOGS = 'embu_ferragens_logs_v2';
 
   const state = {
@@ -365,22 +365,27 @@
       <div class="banner-success">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <div style="color:#6ee7b7;font-weight:800;font-size:1.05rem;margin-bottom:4px;">✅ Corte Otimizado com Sucesso!</div>
+            <div style="color:#6ee7b7;font-weight:800;font-size:1.05rem;margin-bottom:4px;">✅ Plano de Corte Grátis Gerado com Sucesso!</div>
             <div style="color:#ecfdf5;font-size:0.92rem;">
               <b>${r.chapas.length} chapa(s)</b> de ${escapeHtml(r.material)} &nbsp;•&nbsp;
               Aproveitamento: <b>${r.aprovGlobal.toFixed(1)}%</b> &nbsp;•&nbsp;
               Cortes: <b>${r.totalCortes}</b> &nbsp;•&nbsp;
-              Orçamento: <b style="color:#4ade80;">${brl(fin.total)}</b> &nbsp;•&nbsp;
+              Estimativa: <b style="color:#4ade80;">${brl(fin.total)}</b> &nbsp;•&nbsp;
               Tempo: <b>${r.tempoMs} ms</b>
+            </div>
+            <div style="color:#fde68a;font-size:0.82rem;margin-top:6px;">
+              ⚠️ <b>Aviso:</b> Os preços exibidos são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" id="btnGoMapa">📐 Ver Mapa</button>
-            <button class="btn btn-primary btn-sm" id="btnGoCheckout">💳 Orçamento, Pix & WhatsApp →</button>
+            <button class="btn btn-primary btn-sm" id="btnGoMapa">📐 Ver Plano de Corte Grátis</button>
+            <button class="btn btn-secondary btn-sm" id="btnGoRoteiro">🪚 Roteiro da Serra</button>
+            <button class="btn btn-secondary btn-sm" id="btnGoCheckout">📲 Enviar no WhatsApp →</button>
           </div>
         </div>
       </div>`;
     document.getElementById('btnGoMapa')?.addEventListener('click', () => switchTab('mapa'));
+    document.getElementById('btnGoRoteiro')?.addEventListener('click', () => switchTab('roteiro'));
     document.getElementById('btnGoCheckout')?.addEventListener('click', () => switchTab('checkout'));
   }
 
@@ -393,7 +398,7 @@
     if (!container) return;
 
     if (!state.result) {
-      container.innerHTML = `<div class="banner-info">💡 Vá na aba <b>📋 Pedido & Peças</b> e clique em <b>🚀 OTIMIZAR CORTE & GERAR ORÇAMENTO</b> para visualizar o mapa.</div>`;
+      container.innerHTML = `<div class="banner-info">💡 Vá na aba <b>📋 Pedido & Peças</b> e clique em <b>🚀 OTIMIZAR CORTE & GERAR ORÇAMENTO</b> para visualizar seu plano de corte gratuitamente.</div>`;
       return;
     }
 
@@ -415,15 +420,34 @@
           <h3 style="color:var(--accent);margin-bottom:10px;">Desenho Técnico e Mapa de Corte Protegidos</h3>
           <p style="color:#cbd5e1;max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
             O cálculo das suas peças foi concluído com alta precisão (aproveitamento exibido acima).<br>
-            Para proteger a tecnologia da <b>Embu Ferragens</b>, os desenhos técnicos das chapas e os downloads em PNG são liberados imediatamente ao confirmar o pedido no WhatsApp oficial.
+            Confirme o pedido na aba de fechamento para liberar os desenhos técnicos.
           </p>
-          <button class="btn btn-primary" id="btnUnlockFromMapa">💳 Ir para Fechamento & Desbloquear Mapas →</button>
+          <button class="btn btn-primary" id="btnUnlockFromMapa">💳 Ir para Fechamento →</button>
         </div>`;
       document.getElementById('btnUnlockFromMapa')?.addEventListener('click', () => switchTab('checkout'));
       return;
     }
 
-    container.innerHTML = kpiHtml + `<div id="chapasCanvasList"></div>`;
+    container.innerHTML =
+      kpiHtml +
+      `<div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-weight:700;color:#6ee7b7;font-size:0.96rem;">🆓 Plano de Corte Liberado Gratuitamente</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Baixe o guia completo (todas as chapas + roteiro da serra) em uma única imagem PNG ou envie direto no WhatsApp da loja.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnDlGuiaFromMapa">📥 Baixar Guia Completo (PNG)</button>
+          <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoZapFromMapa">📲 Enviar com Imagem no WhatsApp →</button>
+        </div>
+      </div>
+      <div id="chapasCanvasList"></div>`;
+
+    document.getElementById('btnDlGuiaFromMapa')?.addEventListener('click', () => {
+      const tmp = gerarCanvasGuiaAtual();
+      downloadCanvasPng(tmp, 'guia_plano_de_corte_embu.png');
+    });
+    document.getElementById('btnGoZapFromMapa')?.addEventListener('click', () => switchTab('checkout'));
+
     const listEl = document.getElementById('chapasCanvasList');
 
     r.chapas.forEach((ch, idx) => {
@@ -435,7 +459,7 @@
             <div class="card-title">📦 Chapa #${idx + 1} — ${escapeHtml(r.material)} (${r.chapaW} × ${r.chapaH} mm)</div>
             <div class="card-subtitle" id="chapaMeta_${idx}">Renderizando...</div>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnDlChapa_${idx}">📥 Baixar Imagem PNG (Chapa #${idx + 1})</button>
+          <button class="btn btn-secondary btn-sm" id="btnDlChapa_${idx}">📥 Baixar PNG (Chapa #${idx + 1})</button>
         </div>
         <canvas class="chapa-canvas" id="canvasChapa_${idx}"></canvas>`;
       listEl.appendChild(card);
@@ -463,6 +487,32 @@
         downloadCanvasPng(canvas, `plano_corte_embu_chapa_${idx + 1}.png`);
       });
     });
+  }
+
+  function gerarCanvasGuiaAtual(targetCanvas = null) {
+    const canvas = targetCanvas || document.createElement('canvas');
+    window.EmbuSolver.renderGuiaCompletoCanvas(canvas, state.result, {
+      cliente: (state.nomeCliente || '').trim() || 'Marceneiro / Cliente',
+      seccionadora: state.config.seccionadora_modelo,
+      retalhoMin: state.retalhoMin,
+    });
+    return canvas;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+  }
+
+  async function copiarCanvasParaClipboard(canvas) {
+    if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') return false;
+    try {
+      const blob = await canvasToBlob(canvas);
+      if (!blob) return false;
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function downloadCanvasPng(canvas, filename) {
@@ -494,7 +544,7 @@
           <p style="color:#cbd5e1;max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
             A sequência técnica de 2 estágios (tiras longitudinais e destopos) para o operador da <b>${escapeHtml(state.config.seccionadora_modelo)}</b> é liberada após a confirmação do pedido no WhatsApp.
           </p>
-          <button class="btn btn-primary" id="btnUnlockFromRoteiro">💳 Ir para Fechamento & Desbloquear →</button>
+          <button class="btn btn-primary" id="btnUnlockFromRoteiro">💳 Ir para Fechamento →</button>
         </div>`;
       document.getElementById('btnUnlockFromRoteiro')?.addEventListener('click', () => switchTab('checkout'));
       return;
@@ -568,7 +618,8 @@
       container.innerHTML = `
         <div class="card">
           <div class="card-title" style="margin-bottom:8px;">💳 Estimativa Preliminar de Orçamento</div>
-          <div class="card-subtitle" style="margin-bottom:14px;">Clique em <b>🚀 OTIMIZAR CORTE</b> para calcular a quantidade exata de chapas, cortes e gerar o PIX oficial.</div>
+          <div class="card-subtitle" style="margin-bottom:14px;">Clique em <b>🚀 OTIMIZAR CORTE</b> para gerar seu plano de corte gratuito, a imagem do guia e o orçamento estimado.</div>
+          <div class="banner-warn">⚠️ <b>Aviso:</b> Os preços exibidos no site são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.</div>
           <div class="invoice-box">
             <div class="invoice-row"><span>Material Selecionado:</span><b>${escapeHtml(state.material)}</b></div>
             <div class="invoice-row"><span>Total de Peças:</span><b>${totalPcs} un (${area.toFixed(2)} m²)</b></div>
@@ -576,7 +627,7 @@
             <div class="invoice-total"><span>Estimativa:</span><span>~${brl(chapasEst * precoChapa + estCorte)}</span></div>
           </div>
           <div style="margin-top:16px;">
-            <button class="btn btn-primary" id="btnCalcFromCheckout">🚀 Otimizar Agora & Gerar PIX</button>
+            <button class="btn btn-primary" id="btnCalcFromCheckout">🚀 Otimizar Agora & Gerar Guia</button>
           </div>
         </div>`;
       document.getElementById('btnCalcFromCheckout')?.addEventListener('click', () => {
@@ -600,9 +651,12 @@
     state.lastPixCode = codigoPix;
 
     const bloqueado = isMapaBloqueado();
-    const zapUrl = buildWhatsAppUrl(fin);
 
     container.innerHTML = `
+      <div class="banner-warn">
+        ⚠️ <b>Atenção sobre valores:</b> O plano de corte é <b>100% gratuito</b>. Os preços de chapas, cortes, fita de borda e frete abaixo são <b>estimativos e devem ser confirmados com a loja no WhatsApp antes de efetuar o pagamento</b>.
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-title" style="margin-bottom:12px;">📦 1. Dados de Entrega / Retirada</div>
@@ -623,20 +677,21 @@
           </div>
 
           <div class="invoice-box">
-            <div style="font-weight:700;color:var(--accent);margin-bottom:8px;">🧾 Resumo do Pedido</div>
+            <div style="font-weight:700;color:var(--accent);margin-bottom:8px;">🧾 Orçamento Estimado (Sujeito à Confirmação)</div>
             <div class="invoice-row"><span>🪵 MDF (${fin.qtdChapas}× ${escapeHtml(r.material)})</span><b>${brl(fin.valorMdf)}</b></div>
             <div class="invoice-row"><span>${escapeHtml(fin.labelCorte)}</span><b>${brl(fin.valorCorte)}</b></div>
             <div class="invoice-row"><span>📏 Fita 0.40mm (${r.fitaMetros.toFixed(1)} m × ${brl(fin.taxaFita)}/m)</span><b>${brl(fin.valorFita)}</b></div>
             ${fin.valorFrete > 0 ? `<div class="invoice-row"><span>🚚 Frete Motorista</span><b>${brl(fin.valorFrete)}</b></div>` : ''}
-            <div class="invoice-total"><span>TOTAL</span><span>${brl(fin.total)}</span></div>
+            <div class="invoice-total"><span>TOTAL ESTIMADO</span><span>${brl(fin.total)}</span></div>
+            <div style="font-size:0.78rem;color:#fde68a;margin-top:8px;">* Confirme os preços e estoque com o vendedor no WhatsApp antes de pagar.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title" style="margin-bottom:4px;">💳 2. Pagamento no PIX (Sem Taxas)</div>
+          <div class="card-title" style="margin-bottom:4px;">💳 2. Pagamento no PIX (Após Confirmação dos Preços)</div>
           <div class="card-subtitle" style="margin-bottom:12px;">Titular: <b>${escapeHtml(state.config.pix_titular)}</b> • ${escapeHtml(state.config.pix_cidade)}</div>
 
-          <div style="font-size:0.84rem;font-weight:600;color:#cbd5e1;">Pix Copia e Cola (Valor exato ${brl(fin.total)}):</div>
+          <div style="font-size:0.84rem;font-weight:600;color:#cbd5e1;">Pix Copia e Cola (Estimado ${brl(fin.total)}):</div>
           <div class="pix-code-box" id="pixCodeDisplay">${escapeHtml(codigoPix)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
             <button class="btn btn-primary btn-sm" id="btnCopyPix">📋 Copiar Código PIX</button>
@@ -652,7 +707,7 @@
 
           <label class="checkbox-row">
             <input type="checkbox" id="chkPixPago" ${state.pixPago ? 'checked' : ''} />
-            <span>✅ Já realizei o PIX (vou enviar o comprovante no WhatsApp)</span>
+            <span>✅ Já confirmei os preços e realizei o PIX (vou anexar o comprovante)</span>
           </label>
         </div>
       </div>
@@ -660,41 +715,67 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">📲 3. Enviar Pedido para a Serra no WhatsApp Oficial</div>
-            <div class="card-subtitle">Canal oficial travado: <b>+55 (11) 95281-1775 — Embu Ferragens</b></div>
+            <div class="card-title">🖼️ 3. Enviar Pedido + Imagem do Guia do Plano de Corte no WhatsApp</div>
+            <div class="card-subtitle">Canal oficial: <b>+55 (11) 95281-1775 — Embu Ferragens</b> • A imagem abaixo contém todas as chapas + roteiro completo da serra.</div>
           </div>
-          <span class="status-pill">🔒 Destino Oficial Verificado</span>
+          <span class="status-pill">🆓 Guia Grátis Pronto</span>
         </div>
 
         ${
           bloqueado
-            ? `
-            <div class="banner-info">
-              <b>Como finalizar em 2 passos:</b><br>
-              1. Clique no botão azul <b>📲 1. Confirmar Pedido & Liberar Mapas de Corte</b> abaixo.<br>
-              2. Os desenhos em PNG e o botão verde do WhatsApp (com toda a lista de peças e ordem de corte) serão liberados na hora!
-            </div>
-            <button class="btn btn-cta" id="btnConfirmarPedido">📲 1. Confirmar Pedido & Liberar Mapas de Corte</button>`
+            ? `<button class="btn btn-cta" id="btnConfirmarPedido">📲 Confirmar Pedido & Liberar Guia</button>`
             : `
-            <div class="banner-success" style="margin-top:0;margin-bottom:14px;">
-              <div style="color:#bbf7d0;font-size:0.9rem;">
-                🎉 <b>Mapas de corte liberados!</b> Você já pode baixar as imagens PNG na aba <b>📐 Mapa do Corte</b> (ou logo abaixo) e clicar no botão verde para abrir o WhatsApp com o pedido pronto.
-              </div>
+            <div class="banner-info" style="margin-bottom:14px;">
+              <b>📎 Como a imagem do Guia vai junto no WhatsApp:</b><br>
+              Ao clicar no botão verde abaixo, o site <b>baixa e copia automaticamente a imagem <code>guia_plano_de_corte_embu.png</code></b> e abre o WhatsApp da loja com o texto preenchido. Na conversa do WhatsApp, basta dar <b>Ctrl + V</b> (no PC) ou tocar no clipe <b>📎 → Galeria/Arquivos</b> (no celular) para enviar o guia junto!
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;" id="quickDownloadsCheckout"></div>
-            <a href="${zapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="btnSendWhatsApp">
-              📲 ENVIAR PEDIDO NO WHATSAPP DA EMBU FERRAGENS
-            </a>`
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-whatsapp" id="btnSendWhatsAppWithImage" style="flex:1 1 320px;">
+                📲 ENVIAR NO WHATSAPP + BAIXAR/COPIAR IMAGEM DO GUIA
+              </button>
+              <button class="btn btn-primary" id="btnShareNativeMobile" style="display:none;flex:1 1 240px;">
+                📤 Compartilhar Imagem + Texto (Celular)
+              </button>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-secondary btn-sm" id="btnCopyGuiaImg">📋 Copiar Imagem do Guia</button>
+              <button class="btn btn-secondary btn-sm" id="btnDlGuiaImg">📥 Baixar Guia Completo (PNG)</button>
+              <span id="quickDownloadsCheckout" style="display:inline-flex;gap:8px;flex-wrap:wrap;"></span>
+            </div>
+
+            <details open>
+              <summary style="cursor:pointer;color:var(--accent);font-size:0.9rem;font-weight:700;margin-bottom:8px;">👁️ Prévia da Imagem do Guia que acompanha o WhatsApp (Chapas + Roteiro da Serra)</summary>
+              <canvas class="chapa-canvas" id="canvasGuiaCompleto"></canvas>
+            </details>`
         }
       </div>`;
 
     // Render QR
     window.EmbuPix.renderPixQr(document.getElementById('pixQrTarget'), codigoPix);
 
+    // Render prévia da imagem do Guia Completo (Chapas + Roteiro)
+    const guiaCanvas = document.getElementById('canvasGuiaCompleto');
+    if (guiaCanvas && !bloqueado) {
+      gerarCanvasGuiaAtual(guiaCanvas);
+
+      // Mostra botão de compartilhamento nativo se o aparelho (celular) suportar envio direto de arquivo PNG
+      const btnShare = document.getElementById('btnShareNativeMobile');
+      if (btnShare && typeof navigator.canShare === 'function') {
+        try {
+          const testFile = new File(['x'], 'guia.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [testFile] })) {
+            btnShare.style.display = 'inline-flex';
+          }
+        } catch (_) {}
+      }
+    }
+
     // Eventos Checkout
     document.getElementById('chkNome')?.addEventListener('input', (e) => {
       state.nomeCliente = e.target.value;
-      updateWhatsAppLinkLive();
+      if (guiaCanvas && !bloqueado) gerarCanvasGuiaAtual(guiaCanvas);
     });
     document.getElementById('chkLogistica')?.addEventListener('change', (e) => {
       state.logistica = e.target.value;
@@ -702,11 +783,9 @@
     });
     document.getElementById('chkEndereco')?.addEventListener('input', (e) => {
       state.enderecoEntrega = e.target.value;
-      updateWhatsAppLinkLive();
     });
     document.getElementById('chkPixPago')?.addEventListener('change', (e) => {
       state.pixPago = e.target.checked;
-      updateWhatsAppLinkLive();
     });
     document.getElementById('btnCopyPix')?.addEventListener('click', async () => {
       try {
@@ -718,26 +797,78 @@
     });
     document.getElementById('btnConfirmarPedido')?.addEventListener('click', () => {
       state.mapaLiberado = true;
+      renderCheckoutTab();
+    });
+
+    // Botão principal: Baixa + Copia PNG do Guia + Abre WhatsApp oficial da loja
+    document.getElementById('btnSendWhatsAppWithImage')?.addEventListener('click', async () => {
+      const canvas = guiaCanvas || gerarCanvasGuiaAtual();
+      gerarCanvasGuiaAtual(canvas);
+
+      const copied = await copiarCanvasParaClipboard(canvas);
+      downloadCanvasPng(canvas, 'guia_plano_de_corte_embu.png');
+
+      const finAtual = calcularFinanceiro();
       logEvent('Disparo WhatsApp', {
         cliente: state.nomeCliente || 'Marceneiro Parceiro',
         material: r.material,
         chapas: r.chapas.length,
         aproveitamento: `${r.aprovGlobal.toFixed(1)}%`,
         totalPecas: r.totalPecas,
-        valorTotal: fin.total,
+        valorTotal: finAtual.total,
       });
-      toast('🎉 Pedido confirmado e mapas liberados!');
-      renderCheckoutTab();
+
+      const zapUrl = buildWhatsAppUrl(finAtual);
+      window.open(zapUrl, '_blank', 'noopener,noreferrer');
+
+      if (copied) {
+        toast('📋 Guia copiado e baixado! No WhatsApp que abriu, dê Ctrl+V para colar a imagem do guia.');
+      } else {
+        toast('📥 Guia baixado (guia_plano_de_corte_embu.png)! Anexe a imagem na conversa do WhatsApp.');
+      }
     });
 
-    // Botões rápidos de download PNG no checkout quando liberado
+    // Botão nativo de celular: Compartilha arquivo PNG + mensagem juntos direto pro WhatsApp
+    document.getElementById('btnShareNativeMobile')?.addEventListener('click', async () => {
+      try {
+        const canvas = guiaCanvas || gerarCanvasGuiaAtual();
+        gerarCanvasGuiaAtual(canvas);
+        const blob = await canvasToBlob(canvas);
+        const file = new File([blob], 'guia_plano_de_corte_embu.png', { type: 'image/png' });
+        const msg = buildWhatsAppMessage(calcularFinanceiro());
+        await navigator.share({
+          title: 'Guia do Plano de Corte — Embu Ferragens',
+          text: msg,
+          files: [file],
+        });
+        toast('📤 Guia + mensagem compartilhados com sucesso!');
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          toast('Não foi possível abrir o compartilhamento nativo. Use o botão verde do WhatsApp.', true);
+        }
+      }
+    });
+
+    document.getElementById('btnCopyGuiaImg')?.addEventListener('click', async () => {
+      const canvas = guiaCanvas || gerarCanvasGuiaAtual();
+      const ok = await copiarCanvasParaClipboard(canvas);
+      if (ok) toast('📋 Imagem do Guia copiada! Agora dê Ctrl+V no WhatsApp.');
+      else toast('Seu navegador bloqueou cópia direta de imagem. Use "Baixar Guia Completo (PNG)".', true);
+    });
+
+    document.getElementById('btnDlGuiaImg')?.addEventListener('click', () => {
+      const canvas = guiaCanvas || gerarCanvasGuiaAtual();
+      downloadCanvasPng(canvas, 'guia_plano_de_corte_embu.png');
+    });
+
+    // Botões rápidos de download individual por chapa
     if (!bloqueado) {
       const dlWrap = document.getElementById('quickDownloadsCheckout');
       if (dlWrap) {
         r.chapas.forEach((ch, idx) => {
           const btn = document.createElement('button');
           btn.className = 'btn btn-secondary btn-sm';
-          btn.textContent = `📥 Baixar PNG Chapa #${idx + 1}`;
+          btn.textContent = `📥 Chapa #${idx + 1}`;
           btn.addEventListener('click', () => {
             const tmp = document.createElement('canvas');
             window.EmbuSolver.renderChapaCanvas(tmp, ch, {
@@ -759,11 +890,9 @@
     }
   }
 
-  function buildWhatsAppUrl(fin) {
-    if (!state.result || !fin) return '#';
+  function buildWhatsAppMessage(fin) {
+    if (!state.result || !fin) return '';
     const r = state.result;
-    let fone = String(state.config.whatsapp_loja || '5511952811775').replace(/\D/g, '');
-    if (!fone.startsWith('55')) fone = '55' + fone;
 
     const logisticaTxt =
       state.logistica === 'balcao'
@@ -795,33 +924,33 @@
 
     const statusPix = state.pixPago
       ? '✅ *COMPROVANTE PIX:* Pago via Pix e anexado nesta conversa!'
-      : '⏳ *PAGAMENTO NO PIX:* Copiado no app / Realizando pagamento...';
+      : '⏳ *CONFIRMAÇÃO DE PREÇOS:* Aguardando confirmação dos valores finais pela loja para pagamento.';
 
-    const msg =
+    return (
       `🪚 *NOVO PEDIDO DE CORTE — EMBU FERRAGENS*\n\n` +
       `👤 *Cliente / Marcenaria:* ${clienteTxt}\n` +
       `🪵 *Material:* ${r.material} (${fin.qtdChapas} chapa(s))\n` +
-      `🧩 *Total de Peças:* ${r.totalPecas} peças cortadas\n` +
+      `🧩 *Total de Peças:* ${r.totalPecas} peças cortadas (${r.aprovGlobal.toFixed(1)}% aproveitamento)\n` +
       `🚚 *Logística:* ${logisticaTxt}\n\n` +
       `📐 *MEDIDAS DAS PEÇAS:*\n${linhasPecas}\n\n` +
       `🪚 *ORDEM DE CORTE (${state.config.seccionadora_modelo.toUpperCase()}):*${linhasCortes}\n\n` +
-      `💰 *VALORES:*\n` +
+      `💰 *VALORES ESTIMADOS (SUJEITOS À CONFIRMAÇÃO):*\n` +
       `• MDF (${fin.qtdChapas}x ${r.material}): ${brl(fin.valorMdf)}\n` +
       `${fin.zapCorte}\n` +
       `• Fita de Borda 0.40mm (${r.fitaMetros.toFixed(1)} m): ${brl(fin.valorFita)}\n` +
       `• Frete: ${brl(fin.valorFrete)}\n` +
-      `*TOTAL A PAGAR: ${brl(fin.total)}*\n\n` +
+      `*TOTAL ESTIMADO: ${brl(fin.total)}*\n` +
+      `⚠️ _Os preços devem ser confirmados no atendimento da loja antes do pagamento._\n\n` +
       `${statusPix}\n\n` +
-      `🖼️ *IMAGEM DO PLANO:* Segue em anexo a imagem do mapa do corte para a serra!`;
-
-    return `https://wa.me/${fone}?text=${encodeURIComponent(msg)}`;
+      `🖼️ *GUIA DO PLANO DE CORTE:* Segue em anexo a imagem com o desenho das chapas e o roteiro de corte para a serra!`
+    );
   }
 
-  function updateWhatsAppLinkLive() {
-    const a = document.getElementById('btnSendWhatsApp');
-    if (a && state.result) {
-      a.href = buildWhatsAppUrl(calcularFinanceiro());
-    }
+  function buildWhatsAppUrl(fin) {
+    if (!state.result || !fin) return '#';
+    let fone = String(state.config.whatsapp_loja || '5511952811775').replace(/\D/g, '');
+    if (!fone.startsWith('55')) fone = '55' + fone;
+    return `https://wa.me/${fone}?text=${encodeURIComponent(buildWhatsAppMessage(fin))}`;
   }
 
   // =========================================================
