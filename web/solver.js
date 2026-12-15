@@ -594,14 +594,21 @@
       ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
       ctx.restore();
 
-      if (sw >= 95 && sh >= 42) {
+      if (sw >= 65 && sh >= 42) {
         const sobraTxt = `SOBRA ${s.w}×${s.h}`;
-        const fSize = fitFontSize(ctx, sobraTxt, sw - 20, sh * 0.34, '700', 14, 34);
+        const rotSobra = sh > sw * 1.4 && sw < 220;
+        const sBoxW = (rotSobra ? sh : sw) - 24;
+        const sBoxH = (rotSobra ? sw : sh) - 18;
+        const fSize = fitFontSize(ctx, sobraTxt, sBoxW * 0.88, sBoxH * 0.42, '700', 14, 34);
+        ctx.save();
+        ctx.translate(sx + sw / 2, sy + sh / 2);
+        if (rotSobra) ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = '#047857';
         ctx.font = `700 ${fSize}px Inter, Segoe UI, system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(sobraTxt, sx + sw / 2, sy + sh / 2);
+        ctx.fillText(truncateToWidth(ctx, sobraTxt, sBoxW * 0.9), 0, 0);
+        ctx.restore();
       }
     }
 
@@ -671,8 +678,8 @@
 
       // Tipografia dinâmica proporcional ao espaço interno da peça
       const rotateText = ph > pw * 1.35 && pw < 165;
-      const boxW = Math.max(16, (rotateText ? ph : pw) - 24);
-      const boxH = Math.max(16, (rotateText ? pw : ph) - 18);
+      const boxW = Math.max(16, (rotateText ? ph : pw) - 30);
+      const boxH = Math.max(16, (rotateText ? pw : ph) - 22);
 
       const dimTxt = `${p.w} × ${p.h}${p.rotated ? ' ↻' : ''}`;
       const fitaTag =
@@ -685,13 +692,14 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const dimSize = fitFontSize(ctx, dimTxt, boxW * 0.92, boxH * 0.42, '800', 13, 52);
+      const dimSize = fitFontSize(ctx, dimTxt, boxW * 0.86, boxH * 0.40, '800', 13, 52);
       const canShowTwoLines = boxH >= dimSize * 2.15 && boxW >= 78;
 
       if (canShowTwoLines) {
-        const nameMax = Math.max(13, Math.min(30, Math.round(dimSize * 0.66)));
-        ctx.font = `700 ${nameMax}px Inter, Segoe UI, system-ui, sans-serif`;
-        const nameTxt = truncateToWidth(ctx, nameRaw, boxW * 0.92);
+        const nameMax = Math.max(13, Math.min(28, Math.round(dimSize * 0.64)));
+        const nameFit = fitFontSize(ctx, nameRaw, boxW * 0.86, nameMax, '700', 13, nameMax);
+        ctx.font = `700 ${nameFit}px Inter, Segoe UI, system-ui, sans-serif`;
+        const nameTxt = truncateToWidth(ctx, nameRaw, boxW * 0.86);
 
         const gap = Math.max(6, Math.round(dimSize * 0.22));
         ctx.fillStyle = pal.sub;
@@ -699,11 +707,11 @@
 
         ctx.fillStyle = pal.text;
         ctx.font = `800 ${dimSize}px Inter, Segoe UI, system-ui, sans-serif`;
-        ctx.fillText(dimTxt, 0, nameMax * 0.52 + gap * 0.35);
+        ctx.fillText(dimTxt, 0, nameFit * 0.52 + gap * 0.35);
       } else if (boxH >= 18 && boxW >= 42) {
         ctx.fillStyle = pal.text;
         ctx.font = `800 ${dimSize}px Inter, Segoe UI, system-ui, sans-serif`;
-        ctx.fillText(truncateToWidth(ctx, dimTxt, boxW * 0.95), 0, 0);
+        ctx.fillText(truncateToWidth(ctx, dimTxt, boxW * 0.90), 0, 0);
       }
       ctx.restore();
     }

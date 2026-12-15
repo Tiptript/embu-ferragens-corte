@@ -654,9 +654,10 @@
     const canvas = document.getElementById('fsCanvas');
     const wrap = document.getElementById('fsCanvasWrap');
     if (!canvas || !wrap) return;
+    canvas.style.height = 'auto';
     if (fsState.zoom <= 1) {
       canvas.style.width = '100%';
-      canvas.style.maxWidth = '100%';
+      canvas.style.maxWidth = '1180px';
       wrap.style.justifyContent = 'center';
     } else {
       canvas.style.width = `${Math.round(fsState.zoom * 100)}%`;
