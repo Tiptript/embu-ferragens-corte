@@ -1,0 +1,14 @@
+# Permitido para buscadores tradicionais e motores de IA (ChatGPT Search / ChatGPT Ads)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://embuferragens.com.br/sitemap.xml

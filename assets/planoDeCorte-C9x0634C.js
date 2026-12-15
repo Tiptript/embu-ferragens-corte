@@ -1,0 +1,1 @@
+import{i as o,s as d}from"./tracking-BXRTE9zV.js";document.addEventListener("DOMContentLoaded",()=>{o();const a=d.brand.logoUrl;a&&document.querySelectorAll("[data-brand-logo]").forEach(e=>{const n=document.createElement("img");n.src=a,n.alt=d.brand.name,n.decoding="async",n.onload=()=>{e.innerHTML="",e.classList.add("brand-emblem--loaded"),e.appendChild(n)}})});

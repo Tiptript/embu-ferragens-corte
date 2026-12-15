@@ -3,402 +3,1337 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Embu Ferragens e Madeiras — Otimizador de Corte Industrial</title>
-  <meta name="description" content="Sistema inteligente de plano de corte guilhotinado 2 estágios para seccionadora Tecmatic FIT 2.9, orçamento de MDF Branco TX, fita de borda e pedido direto no WhatsApp." />
+  <title>Embu Ferragens e Madeiras | Corte de MDF, Madeiras e Ferragens em Embu das Artes</title>
+  <meta
+    name="description"
+    content="Chapas de MDF, compensados, corte sob medida na seccionadora, colagem de fita de borda e ferragens completas para marcenaria no Jardim Vazame, Embu das Artes. Use nosso Plano de Corte Online grátis."
+  />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#3C0A01" />
+  <link rel="canonical" href="https://embuferragens.com.br/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- OpenGraph & Twitter Cards (WhatsApp / Redes Sociais) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Embu Ferragens e Madeiras" />
+  <meta property="og:title" content="Embu Ferragens e Madeiras | Corte de MDF, Madeiras e Ferragens em Embu das Artes" />
+  <meta
+    property="og:description"
+    content="Do projeto às peças prontas para montar — corte preciso na seccionadora, filetagem sem lascas, ferragens para marcenaria e Plano de Corte Online gratuito."
+  />
+  <meta property="og:url" content="https://embuferragens.com.br/" />
+  <meta property="og:image" content="https://embuferragens.com.br/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Embu Ferragens e Madeiras | Corte de MDF e Ferragens em Embu das Artes" />
+  <meta
+    name="twitter:description"
+    content="Chapas de MDF, corte sob medida, filetagem, ferragens profissionais e Plano de Corte Online gratuito no Jardim Vazame."
+  />
+  <meta name="twitter:image" content="https://embuferragens.com.br/og-image.png" />
+
+  <!-- Google Fonts — Brand Board Oficial (Barlow Condensed + Josefin Sans + Inter) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/web/styles.css?v=20261215b" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@300;600&display=swap"
+    rel="stylesheet"
+  />
+
+
+  <!-- JSON-LD: HardwareStore / LocalBusiness -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HardwareStore",
+    "name": "Embu Ferragens e Madeiras",
+    "url": "https://embuferragens.com.br",
+    "image": "https://embuferragens.com.br/og-image.png",
+    "description": "Comércio de chapas de MDF, compensados, ferragens para marcenaria, serras, fitas de borda e serviços de corte sob medida e filetagem no Jardim Vazame, Embu das Artes - SP.",
+    "telephone": "+55-11-95281-1775",
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "telephone": "+55-11-95281-1775",
+        "contactType": "sales",
+        "areaServed": "BR",
+        "availableLanguage": "Portuguese"
+      },
+      {
+        "@type": "ContactPoint",
+        "telephone": "+55-11-97805-7030",
+        "contactType": "customer service",
+        "areaServed": "BR",
+        "availableLanguage": "Portuguese"
+      }
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "R. Augusto de Almeida Batista, 1942 - Jardim Vazame",
+      "addressLocality": "Embu das Artes",
+      "addressRegion": "SP",
+      "postalCode": "06826-060",
+      "addressCountry": "BR"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": -23.6673,
+      "longitude": -46.8142
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "08:00",
+        "closes": "17:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": "Saturday",
+        "opens": "08:00",
+        "closes": "12:00"
+      }
+    ],
+    "sameAs": [
+      "https://instagram.com/embu.ferragens"
+    ],
+    "areaServed": [
+      "Jardim Vazame",
+      "Embu das Artes",
+      "Taboão da Serra",
+      "Campo Limpo",
+      "Capão Redondo",
+      "Itapecerica da Serra",
+      "Zona Sul de São Paulo"
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Madeiras, Ferragens e Beneficiamento de MDF",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Chapas de MDF Branco TX e Madeirados (6mm, 15mm, 18mm)" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Corte Reto de Precisão em MDF sob Medida" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Colagem de Fita de Borda (Filetagem)" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Ferragens, Corrediças Telescópicas, Dobradiças, Serras e Insumos para Marcenaria" } }
+      ]
+    }
+  }
+  </script>
+
+  <!-- JSON-LD: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Vocês vendem MDF já cortado sob medida em Embu das Artes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Fornecemos chapas de MDF Branco TX, madeirados e unicolores (6mm, 15mm e 18mm) já cortados na medida exata na nossa seccionadora Tecmatic FIT 2.9, com retirada no Jardim Vazame ou entrega na região."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como funciona a otimização do plano de corte?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No nosso Plano de Corte Online gratuito em embuferragens.com.br/plano-de-corte, você lança as medidas das peças, cola sua lista de texto ou envia uma foto. A ferramenta distribui as peças na chapa de 2750 x 1850 mm com desconto da serra e refilo, mostrando o aproveitamento real e a ordem de corte antes da compra."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vocês fazem filetagem (colagem de fita de borda)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Realizamos colagem de fita de borda nos lados escolhidos por você (1 comprimento, 2 comprimentos ou 4 lados), garantindo acabamento limpo, alinhado e sem lascas para montagem imediata."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Atendem tanto marceneiros quanto cliente final para pequenas quantidades?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Atendemos marceneiros e montadores com lista de corte recorrente e ferragens de giro à pronta entrega, e também clientes finais que precisam de prateleiras, nichos, tampos ou renovação de móveis sob medida."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Como enviar as medidas para orçamento pelo WhatsApp?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Você pode gerar sua lista no Plano de Corte Online e clicar em Enviar no WhatsApp, usar o formulário rápido desta página ou mandar diretamente para o WhatsApp principal (11) 95281-1775 informando material, espessura, medidas em milímetros e lados com fita de borda."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Onde fica a Embu Ferragens e qual o horário de funcionamento?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Estamos na R. Augusto de Almeida Batista, 1942 - Jardim Vazame, Embu das Artes - SP, CEP 06826-060. Funcionamos de segunda a sexta-feira das 08h00 às 17h30 e aos sábados das 08h00 às 12h00."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="module" crossorigin src="/assets/tracking-BXRTE9zV.js"></script>
+  <script type="module" crossorigin src="/assets/main-CP-wiUTe.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main-BenSTvUU.css">
 </head>
 <body>
+  <!-- =====================================================================
+       1. HEADER FIXO (CHOCOLATE + OURO)
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="Embu Ferragens e Madeiras — Início">
+        <!-- LOGO PLACEHOLDER: substituir preenchendo siteConfig.brand.logoUrl -->
+        <span class="brand-emblem" data-brand-logo title="Espaço reservado para logo oficial">
+          <span>LOGO</span>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__main">Embu</span>
+          <span class="brand-wordmark__sub">Ferragens &amp; Madeiras</span>
+        </span>
+      </a>
 
-  <!-- TOPBAR FULL-WIDTH -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon">🪵</div>
-        <div>
-          <h1>Embu Ferragens &amp; Madeiras</h1>
-          <div class="brand-sub">Otimizador de Corte 2 Estágios • Seccionadora Tecmatic FIT 2.9 • Embu das Artes - SP</div>
-        </div>
+      <nav class="nav-desktop" aria-label="Atalhos desta página">
+        <a href="#jornada">Serviços</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#estrutura">Estrutura</a>
+        <a href="#localizacao">Localização</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn btn--wa btn--sm header-wa-btn"
+          data-wa-source="header_cta"
+          data-wa-message="Olá Embu Ferragens! Vim pelo site e gostaria de solicitar um orçamento."
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          Orçamento no WhatsApp
+        </button>
+
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Abrir menu"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
       </div>
-      <div class="topbar-actions">
-        <span class="status-pill"><span class="status-dot"></span> Plano de Corte Grátis • Online 24h</span>
-        <button class="btn btn-secondary btn-sm" id="btnOpenAdmin">🔒 Painel da Loja</button>
+    </div>
+
+    <!-- SELETOR FIXO DAS 2 SEÇÕES PRINCIPAIS DO SITE -->
+    <div class="section-switcher-bar">
+      <div class="container">
+        <nav class="section-switcher" aria-label="Escolha a seção do site">
+          <a href="/" class="section-switcher__tab is-active" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Loja, Madeiras &amp; Ferragens</span>
+          </a>
+          <a href="/plano-de-corte" class="section-switcher__tab" data-track-source="header_section_switcher">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="11" x2="21" y2="11"/><line x1="12" y1="3" x2="12" y2="11"/></svg>
+            <span>Plano de Corte Online</span>
+          </a>
+        </nav>
       </div>
     </div>
   </header>
 
-  <!-- MAIN SHELL FULL-WIDTH -->
-  <div class="app-shell">
+  <div id="mobile-drawer" class="mobile-drawer" aria-label="Menu móvel">
+    <nav class="mobile-drawer__nav">
+      <a href="#jornada">Serviços</a>
+      <a href="#catalogo">Catálogo Completo</a>
+      <a href="/plano-de-corte" class="nav-highlight" data-track-source="mobile_nav">Abrir Plano de Corte Online</a>
+      <a href="#como-funciona">Como Funciona</a>
+      <a href="#estrutura">Estrutura &amp; Fotos</a>
+      <a href="#orcamento-rapido">Orçamento Rápido</a>
+      <a href="#localizacao">Localização &amp; Horários</a>
+    </nav>
+    <button
+      type="button"
+      class="btn btn--wa btn--block"
+      data-wa-source="mobile_drawer"
+      data-wa-message="Olá Embu Ferragens! Vim pelo site no celular e quero fazer um orçamento."
+    >
+      Chamar no WhatsApp · <span data-config-text="whatsapp">(11) 95281-1775</span>
+    </button>
+  </div>
 
-    <!-- SIDEBAR TÉCNICA DA MÁQUINA -->
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <div class="sidebar-title">⚙️ Calibração da Oficina</div>
+  <main>
+    <!-- ===================================================================
+         2. HERO SECTION (ZONA DE MARCA — CHOCOLATE + AMARELO + VERDE)
+         =================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow eyebrow--dark">Madeiras · Ferragens · Corte sob Medida — Embu das Artes</span>
+          <h1>
+            Chapas de MDF, <span>corte preciso</span> e ferragens prontas para o seu projeto.
+          </h1>
+          <p class="hero-lead">
+            Do projeto às peças prontas para montar: economize material com otimização de corte na seccionadora, acabamento em fita de borda sem lascas e retirada rápida no Jardim Vazame.
+          </p>
 
-        <div class="field">
-          <label>Dimensão da Chapa (mm)</label>
-          <select id="presetChapa">
-            <option value="2750x1850" selected>2750 × 1850 mm (Padrão Loja)</option>
-            <option value="2750x1830">2750 × 1830 mm</option>
-            <option value="custom">Personalizada...</option>
-          </select>
-        </div>
+          <div class="hero-ctas">
+            <a href="/plano-de-corte" class="btn btn--yellow btn--lg" data-track-source="hero_primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="11" x2="21" y2="11" />
+                <line x1="12" y1="3" x2="12" y2="11" />
+                <line x1="15" y1="11" x2="15" y2="21" />
+              </svg>
+              Abrir Plano de Corte Online
+            </a>
 
-        <div class="grid-2" id="customChapaWrap" style="display:none;">
-          <div class="field"><label>Comp. (mm)</label><input type="number" id="inputChapaW" value="2750" /></div>
-          <div class="field"><label>Larg. (mm)</label><input type="number" id="inputChapaH" value="1850" /></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Serra / Kerf (mm)</label>
-            <input type="number" id="inputKerf" value="4" min="1" max="10" step="0.5" />
+            <button
+              type="button"
+              class="btn btn--wa btn--lg"
+              data-wa-source="hero_whatsapp"
+              data-wa-message="Olá Embu Ferragens! Gostaria de enviar minhas medidas para orçamento de MDF, corte e ferragens."
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              Enviar Medidas no WhatsApp
+            </button>
           </div>
-          <div class="field">
-            <label>Refilo Borda (mm)</label>
-            <input type="number" id="inputRefilo" value="10" min="0" max="30" step="1" />
+
+          <div class="hero-proof">
+            <span class="hero-proof__item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Retirada rápida no Jardim Vazame
+            </span>
+            <span class="hero-proof__item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Otimização gratuita de chapa
+            </span>
+            <span class="hero-proof__item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Atendimento técnico direto
+            </span>
           </div>
         </div>
 
-        <div class="field">
-          <label>Retalho Mínimo Útil (mm)</label>
-          <input type="number" id="inputRetalho" value="150" min="50" max="600" step="10" />
-        </div>
+        <!-- Visual Técnico Lateral — Preview de Chapa Otimizada -->
+        <aside class="hero-sheet-card" aria-label="Prévia do Plano de Corte Online">
+          <div class="hero-sheet-card__head">
+            <span class="hero-sheet-card__title">MDF 2750 × 1850 mm · Chapa #1</span>
+            <span class="hero-sheet-card__badge">88,4% Aproveitamento</span>
+          </div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="chkRotacao" checked />
-          <span>Permitir girar peças (Branco TX sem veio)</span>
-        </label>
+          <svg class="hero-sheet-svg" viewBox="0 0 440 296" role="img" aria-label="Diagrama técnico de otimização de corte em chapa de MDF 2750 por 1850 milímetros">
+            <!-- Borda de refilo -->
+            <rect x="8" y="8" width="424" height="280" fill="#1F0B05" stroke="#B99F5F" stroke-width="1.2" stroke-dasharray="5 3"/>
+            <!-- Faixa 1 -->
+            <rect x="14" y="14" width="194" height="106" fill="#3C160C" stroke="#FBD604" stroke-width="1.4"/>
+            <text x="111" y="64" fill="#EEE3CB" font-size="11" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">LATERAL ARMÁRIO</text>
+            <text x="111" y="82" fill="#B99F5F" font-size="10" font-family="Inter, sans-serif" text-anchor="middle">1850 × 500 mm · Fita 1L</text>
+
+            <rect x="213" y="14" width="194" height="106" fill="#3C160C" stroke="#FBD604" stroke-width="1.4"/>
+            <text x="310" y="64" fill="#EEE3CB" font-size="11" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">LATERAL ARMÁRIO</text>
+            <text x="310" y="82" fill="#B99F5F" font-size="10" font-family="Inter, sans-serif" text-anchor="middle">1850 × 500 mm · Fita 1L</text>
+
+            <!-- Faixa 2 -->
+            <rect x="14" y="126" width="142" height="90" fill="#4B2112" stroke="#B99F5F" stroke-width="1.3"/>
+            <text x="85" y="168" fill="#EEE3CB" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">BASE / TAMPO</text>
+            <text x="85" y="185" fill="#FBD604" font-size="9.5" font-family="Inter, sans-serif" text-anchor="middle">1350 × 500 mm</text>
+
+            <rect x="161" y="126" width="142" height="90" fill="#4B2112" stroke="#B99F5F" stroke-width="1.3"/>
+            <text x="232" y="168" fill="#EEE3CB" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">PRATELEIRA</text>
+            <text x="232" y="185" fill="#FBD604" font-size="9.5" font-family="Inter, sans-serif" text-anchor="middle">1320 × 480 mm</text>
+
+            <rect x="308" y="126" width="99" height="90" fill="#301209" stroke="#B99F5F" stroke-width="1.3"/>
+            <text x="357" y="168" fill="#EEE3CB" font-size="10" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">PORTA</text>
+            <text x="357" y="185" fill="#FBD604" font-size="9.5" font-family="Inter, sans-serif" text-anchor="middle">920 × 445</text>
+
+            <!-- Faixa 3 + Sobra reaproveitável -->
+            <rect x="14" y="222" width="245" height="60" fill="#3C160C" stroke="#B99F5F" stroke-width="1.3"/>
+            <text x="136" y="256" fill="#EEE3CB" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">RODAPÉ &amp; TRAVESSAS · 2200 × 280 mm</text>
+
+            <rect x="264" y="222" width="143" height="60" fill="rgba(21,128,61,0.18)" stroke="#15803D" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="335" y="250" fill="#86EFAC" font-size="10" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">SOBRA LIMPA</text>
+            <text x="335" y="265" fill="#BBF7D0" font-size="9" font-family="Inter, sans-serif" text-anchor="middle">Aproveitável</text>
+
+            <!-- Linhas guilhotina estágio 1 -->
+            <line x1="8" y1="123" x2="432" y2="123" stroke="#CC040F" stroke-width="1.4" stroke-dasharray="6 3"/>
+            <line x1="8" y1="219" x2="432" y2="219" stroke="#CC040F" stroke-width="1.4" stroke-dasharray="6 3"/>
+          </svg>
+
+          <div class="hero-sheet-specs">
+            <div class="hero-spec">
+              <div class="hero-spec__label">Seccionadora</div>
+              <div class="hero-spec__val">Tecmatic FIT 2.9</div>
+            </div>
+            <div class="hero-spec">
+              <div class="hero-spec__label">Serra / Refilo</div>
+              <div class="hero-spec__val">4 mm · 10 mm</div>
+            </div>
+            <div class="hero-spec">
+              <div class="hero-spec__label">Saída Pronta</div>
+              <div class="hero-spec__val">PNG + WhatsApp</div>
+            </div>
+          </div>
+
+          <a href="/plano-de-corte" class="btn btn--outline-dark btn--block" data-track-source="hero_card_preview">
+            Testar com minhas medidas agora
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </aside>
       </div>
+    </section>
 
-      <div class="sidebar-section">
-        <div class="sidebar-title">🪚 Regras Ativas da Serra</div>
-        <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.65;">
-          • Máquina: <b style="color:#f8fafc;">Tecmatic FIT 2.9</b><br />
-          • 1º Corte: <b style="color:#f8fafc;">Tiras no comprimento (2,75m)</b><br />
-          • Estoque: <b style="color:#f8fafc;">MDF Branco TX (6, 15, 18mm)</b><br />
-          • Fita: <b style="color:#f8fafc;">0.40 mm Hot-Melt</b>
-        </div>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-title">📞 Atendimento Direto</div>
-        <a href="https://wa.me/5511952811775?text=Ol%C3%A1%21+Gostaria+de+um+or%C3%A7amento+de+cortes+na+Embu+Ferragens." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="width:100%;">
-          📲 WhatsApp (11) 95281-1775
-        </a>
-      </div>
-    </aside>
-
-    <!-- ÁREA PRINCIPAL -->
-    <main class="main-content">
-
-      <!-- ABAS -->
-      <nav class="tabs-bar">
-        <button class="tab-btn active" data-tab="pedido">📋 1. Pedido &amp; Peças</button>
-        <button class="tab-btn" data-tab="mapa">📐 2. Mapa do Corte</button>
-        <button class="tab-btn" data-tab="roteiro">🪚 3. Roteiro da Serra</button>
-        <button class="tab-btn" data-tab="checkout">💳 4. Orçamento, Pix &amp; WhatsApp</button>
-        <button class="tab-btn" data-tab="loja">🏬 5. A Loja Física</button>
-      </nav>
-
-      <!-- ABA 1: PEDIDO & PEÇAS -->
-      <section class="tab-panel active" id="tab-pedido">
-
-        <!-- Seletor de Método de Entrada -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">🧩 Como deseja informar as peças?</div>
-              <div class="card-subtitle">Digite manualmente, cole uma lista do WhatsApp, envie foto ou gere um móvel completo</div>
-            </div>
-            <div style="min-width:260px;">
-              <select id="selectMaterial" aria-label="Material de MDF"></select>
-            </div>
-          </div>
-
-          <div class="mode-pills">
-            <button class="mode-pill active" data-mode="manual">✍️ Cadastro Manual</button>
-            <button class="mode-pill" data-mode="texto">💬 Colar Texto / WhatsApp</button>
-            <button class="mode-pill" data-mode="foto">📷 Foto do Caderno / Print</button>
-            <button class="mode-pill" data-mode="movel">🪑 Projeto de Móvel</button>
-          </div>
-
-          <!-- MODO 1: MANUAL -->
-          <div class="mode-section" id="mode-manual">
-            <div class="quick-add-grid">
-              <div class="field" style="margin:0;">
-                <label>Nome da Peça</label>
-                <input type="text" id="qaNome" placeholder="Ex: Lateral, Porta, Fundo..." />
-              </div>
-              <div class="field" style="margin:0;">
-                <label>Comp. (mm)</label>
-                <input type="number" id="qaComp" value="800" min="20" max="2730" />
-              </div>
-              <div class="field" style="margin:0;">
-                <label>Larg. (mm)</label>
-                <input type="number" id="qaLarg" value="500" min="20" max="1830" />
-              </div>
-              <div class="field" style="margin:0;">
-                <label>Qtd.</label>
-                <input type="number" id="qaQtd" value="2" min="1" max="500" />
-              </div>
-              <div class="field" style="margin:0;">
-                <label>Fita de Borda</label>
-                <select id="qaFita">
-                  <option value="Sem fita">Sem fita</option>
-                  <option value="1 Comprimento" selected>1 Comprimento</option>
-                  <option value="2 Comprimentos">2 Comprimentos</option>
-                  <option value="4 Lados">4 Lados</option>
-                </select>
-              </div>
-              <button class="btn btn-primary" id="btnAddPiece" style="height:40px;">➕ Adicionar</button>
-            </div>
-          </div>
-
-          <!-- MODO 2: TEXTO -->
-          <div class="mode-section" id="mode-texto" style="display:none;">
-            <div class="field">
-              <label>Cole a lista de medidas do cliente (aceita em cm como 185x50 ou mm como 1850x500)</label>
-              <textarea id="txtWhatsApp" rows="5" placeholder="Exemplo:&#10;2- 185x50 1C&#10;2- 135x50 1C&#10;3- 132x48 1C&#10;3 portas 184x44.5 4L"></textarea>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="btnParseTextoLocal">⚡ Ler Medidas Instantaneamente</button>
-              <button class="btn btn-secondary" id="btnParseTextoIa">✨ Ler com Inteligência Artificial</button>
-            </div>
-          </div>
-
-          <!-- MODO 3: FOTO -->
-          <div class="mode-section" id="mode-foto" style="display:none;">
-            <div class="banner-info">📷 Tire foto do caderno ou envie um print do WhatsApp. A Inteligência Artificial converte tudo automaticamente para milímetros na tabela abaixo.</div>
-            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-              <input type="file" id="inputFotoLista" accept="image/*" style="max-width:340px;" />
-              <button class="btn btn-primary" id="btnParseFotoIa">✨ Ler Foto com Inteligência Artificial</button>
-            </div>
-          </div>
-
-          <!-- MODO 4: MÓVEL PARAMÉTRICO -->
-          <div class="mode-section" id="mode-movel" style="display:none;">
-            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-              <input type="file" id="inputFotoMovel" accept="image/*" style="max-width:320px;" />
-              <button class="btn btn-secondary" id="btnAnalisarMovelIa">🔍 Analisar Foto do Móvel com IA</button>
-            </div>
-            <div class="banner-info" id="movelDiagnostico" style="display:none;"></div>
-
-            <div class="grid-4">
-              <div class="field"><label>Largura Total (mm)</label><input type="number" id="movLargura" value="1200" /></div>
-              <div class="field"><label>Altura Total (mm)</label><input type="number" id="movAltura" value="850" /></div>
-              <div class="field"><label>Profundidade (mm)</label><input type="number" id="movProf" value="550" /></div>
-              <div class="field">
-                <label>Espessura MDF</label>
-                <select id="movEsp"><option value="15" selected>15 mm</option><option value="18">18 mm</option></select>
-              </div>
-              <div class="field"><label>Portas de Giro</label><input type="number" id="movPortas" value="2" min="0" max="8" /></div>
-              <div class="field"><label>Gavetas</label><input type="number" id="movGavetas" value="0" min="0" max="10" /></div>
-              <div class="field"><label>Prateleiras</label><input type="number" id="movPrats" value="1" min="0" max="10" /></div>
-              <div class="field"><label>Rodapé (mm)</label><input type="number" id="movRodape" value="100" min="0" max="200" /></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-              <label class="checkbox-row"><input type="checkbox" id="movFundo" checked /><span>Incluir fundo traseiro (MDF 6mm)</span></label>
-              <button class="btn btn-primary" id="btnExplodirMovel">📐 Calcular e Explodir Peças do Móvel</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabela de Peças -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">📋 Lista de Peças do Pedido</div>
-              <div class="card-subtitle" id="piecesSummary">Carregando...</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" id="btnCarregarExemplo">📦 Carregar Exemplo</button>
-              <button class="btn btn-danger btn-sm" id="btnLimparLista">🗑️ Limpar Lista</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="pieces-table">
-              <thead>
-                <tr>
-                  <th style="min-width:170px;">Descrição da Peça</th>
-                  <th style="width:120px;">Comp. (mm)</th>
-                  <th style="width:120px;">Larg. (mm)</th>
-                  <th style="width:90px;">Qtd.</th>
-                  <th style="width:165px;">Fita de Borda</th>
-                  <th style="width:52px;"></th>
-                </tr>
-              </thead>
-              <tbody id="piecesTbody"></tbody>
-            </table>
-          </div>
-
-          <div style="margin-top:18px;">
-            <button class="btn btn-cta" id="btnOtimizar">🚀 OTIMIZAR CORTE &amp; GERAR ORÇAMENTO</button>
-          </div>
-
-          <div id="resultBanner"></div>
-        </div>
-
-      </section>
-
-      <!-- ABA 2: MAPA DO CORTE -->
-      <section class="tab-panel" id="tab-mapa">
-        <div id="mapaContent"></div>
-      </section>
-
-      <!-- ABA 3: ROTEIRO DA SERRA -->
-      <section class="tab-panel" id="tab-roteiro">
-        <div id="roteiroContent"></div>
-      </section>
-
-      <!-- ABA 4: CHECKOUT & PIX -->
-      <section class="tab-panel" id="tab-checkout">
-        <div id="checkoutContent"></div>
-      </section>
-
-      <!-- ABA 5: A LOJA FÍSICA -->
-      <section class="tab-panel" id="tab-loja">
-        <div class="card" style="background:linear-gradient(135deg,#162033 0%,#0f172a 100%);">
-          <h2 style="color:var(--accent);font-size:1.45rem;margin-bottom:6px;">🏬 Embu Ferragens e Madeiras</h2>
-          <p style="color:var(--text-muted);font-size:0.95rem;">
-            A sua parceira completa em marcenaria: corte computadorizado de MDF na seccionadora Tecmatic FIT 2.9, colagem de fita de borda Hot-Melt e balcão completo de ferragens em Embu das Artes e região.
+    <!-- ===================================================================
+         3. ESCOLHA SUA JORNADA (B2B MARCENEIROS vs. B2C PROJETOS)
+         =================================================================== -->
+    <section id="jornada" class="section section--paper">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Atendimento sob medida</span>
+          <h2 class="display-title">Escolha como quer comprar na Embu Ferragens</h2>
+          <p>
+            Agilidade regional sem burocracia de megarede, com precisão de corte e ferragem certa no balcão do Jardim Vazame.
           </p>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <div class="card">
-              <div class="card-title" style="margin-bottom:10px;">📍 Onde Estamos &amp; Como Chegar</div>
-              <p style="color:#cbd5e1;font-size:0.92rem;line-height:1.7;margin-bottom:14px;">
-                <b>Endereço:</b> Rua Augusto de Almeida Batista, 1942<br />
-                <b>Bairro:</b> Jardim Vazame<br />
-                <b>Cidade:</b> Embu das Artes - SP &nbsp;|&nbsp; <b>CEP:</b> 06826-060
+        <div class="journey-grid">
+          <article class="journey-card journey-card--b2b">
+            <div>
+              <span class="journey-pill">Para Marceneiros e Profissionais (B2B)</span>
+              <h3>Produção ágil, esquadro garantido e menos tempo parado</h3>
+              <p class="journey-pain">
+                Chega de perder meio dia em fila de megarede ou retrabalhar peça fora de esquadro na obra.
               </p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="https://www.google.com/maps/search/?api=1&query=Rua+Augusto+de+Almeida+Batista+1942+Embu+das+Artes+SP" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Abrir no Google Maps</a>
-                <a href="https://waze.com/ul?q=Rua+Augusto+de+Almeida+Batista+1942+Embu+das+Artes" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🚗 Navegar pelo Waze</a>
-              </div>
+              <ul class="check-list">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Envio rápido de lista de corte por texto, foto ou direto no Plano de Corte Online.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Aproveitamento máximo de chapa com sobra limpa calculada antes de cortar.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Ferragens de giro, fitas de borda, colas e lâminas à pronta entrega no mesmo pedido.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Atendimento direto para pedidos recorrentes e entrega programada na região.</span>
+                </li>
+              </ul>
             </div>
 
-            <div class="card">
-              <div class="card-title" style="margin-bottom:10px;">🕒 Horário de Funcionamento</div>
-              <div class="invoice-row"><span>Segunda a Sexta-feira</span><b style="color:#4ade80;">08:00 às 17:30</b></div>
-              <div class="invoice-row"><span>Sábado</span><b style="color:#4ade80;">08:00 às 12:00</b></div>
-              <div class="invoice-row"><span>Domingo e Feriados</span><b style="color:#f87171;">Fechado</b></div>
+            <button
+              type="button"
+              class="btn btn--wa btn--block"
+              data-wa-source="journey_b2b"
+              data-wa-message="Olá Embu Ferragens! Sou marceneiro/profissional e quero enviar uma lista de corte e consultar condição recorrente (B2B)."
+            >
+              Enviar lista de corte (B2B)
+            </button>
+          </article>
+
+          <article class="journey-card journey-card--b2c">
+            <div>
+              <span class="journey-pill">Para Seu Projeto ou Reforma (B2C / Sob Medida)</span>
+              <h3>Peças cortadas, filetadas e com a ferragem certa para montar</h3>
+              <p class="journey-pain">
+                Não tem serra em casa nem sabe qual suporte, dobradiça ou corrediça aguenta o peso do seu móvel?
+              </p>
+              <ul class="check-list">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Prateleiras, nichos, tampos de mesa e painéis cortados exatamente na sua medida.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Acabamento em fita de borda colada na loja — chega em casa pronto para instalar.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Orientação técnica para levar o kit completo de suportes, parafusos, buchas e dobradiças.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Atendemos pequenas reformas e projetos residenciais sem burocracia.</span>
+                </li>
+              </ul>
             </div>
 
-            <div class="card">
-              <div class="card-title" style="margin-bottom:10px;">📞 Fale Direto Conosco</div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="https://wa.me/5511952811775?text=Ol%C3%A1%21+Gostaria+de+um+or%C3%A7amento+de+chapas+e+cortes+da+Embu+Ferragens." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="width:auto;">📲 WhatsApp: (11) 95281-1775</a>
-                <a href="tel:11978057030" class="btn btn-secondary btn-sm">📞 Fixo: (11) 97805-7030</a>
+            <button
+              type="button"
+              class="btn btn--choc btn--block"
+              data-wa-source="journey_b2c"
+              data-wa-message="Olá Embu Ferragens! Quero orçar um projeto próprio sob medida (MDF cortado/filetado e ferragens)."
+            >
+              Orçar meu projeto sob medida
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. CATÁLOGO ESTRUTURADO — TUDO QUE NÃO É PLANO DE CORTE (4 ABAS)
+         =================================================================== -->
+    <section id="catalogo" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Estoque &amp; Serviços da Loja</span>
+          <h2 class="display-title">Madeiras, Corte, Ferragens e Kits Prontos</h2>
+          <p>
+            Tudo o que a marcenaria e o seu projeto precisam em um só lugar — consulte a disponibilidade atual no balcão diretamente pelo WhatsApp.
+          </p>
+        </div>
+
+        <div class="tabs-nav" role="tablist" aria-label="Categorias do catálogo">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab-target="madeiras">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Chapas &amp; Madeiras
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="servicos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            Corte &amp; Filetagem
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ferragens">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Ferragens &amp; Insumos
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="kits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Kits Prontos (B2C)
+          </button>
+        </div>
+
+        <!-- ABA 1: CHAPAS & MADEIRAS -->
+        <div class="catalog-panel is-active" data-tab-panel="madeiras" role="tabpanel">
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Linha Principal</span>
               </div>
+              <h3>MDF Branco TX (6 mm, 15 mm e 18 mm)</h3>
+              <p>Chapas padrão 2750 × 1850 mm para caixaria, fundos, frentes de armário e móveis planejados de alto giro.</p>
+              <div class="catalog-specs">Formatos: 6 mm (fundo) · 15 mm (estrutura) · 18 mm (tampos/portas)</div>
             </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_mdf_branco" data-wa-message="Olá! Gostaria de consultar disponibilidade e valor da chapa de MDF Branco TX (6mm / 15mm / 18mm).">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Acabamento</span>
+              </div>
+              <h3>MDF Madeirados e Unicolores</h3>
+              <p>Padrões madeirados (freijó, carvalho, louro) e unicolores foscos ou acetinados sob consulta e pronta entrega.</p>
+              <div class="catalog-specs">Consulte cores em estoque para retirada imediata ou encomenda rápida</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_mdf_madeirado" data-wa-message="Olá! Quais padrões de MDF Madeirado e Unicolor vocês têm disponíveis hoje?">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Estrutural</span>
+              </div>
+              <h3>Compensado &amp; Madeirite</h3>
+              <p>Chapas de compensado naval/plastificado e madeirite para reformas, bancadas, bases estruturais e obras.</p>
+              <div class="catalog-specs">Diferentes espessuras · Corte reto disponível</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_compensado" data-wa-message="Olá! Gostaria de consultar disponibilidade de Compensado / Madeirite.">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Acabamento</span>
+              </div>
+              <h3>Fitas de Borda em PVC (Metro e Rolo)</h3>
+              <p>Fitas de borda 0,40 mm e 1 mm combinando com o padrão do seu MDF, vendidas por metro ou rolo fechado.</p>
+              <div class="catalog-specs">Branco TX · Madeirados · Unicolores · 22 mm / 35 mm / 64 mm</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_fita_borda" data-wa-message="Olá! Gostaria de consultar fitas de borda em PVC disponíveis.">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+        </div>
+
+        <!-- ABA 2: SERVIÇOS DE BENEFICIAMENTO -->
+        <div class="catalog-panel" data-tab-panel="servicos" role="tabpanel">
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Tecmatic FIT 2.9</span>
+              </div>
+              <h3>Corte Reto de Precisão sob Medida</h3>
+              <p>Cortes esquadrejados na seccionadora com refilo técnico de borda e acabamento limpo, prontos para montagem direta.</p>
+              <div class="catalog-specs">Precisão milimétrica · Lâmina 4 mm · Refilo de segurança</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_corte_reto" data-wa-message="Olá! Quero orçar serviço de corte sob medida em MDF.">
+              Orçar serviço de corte no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Acabamento</span>
+              </div>
+              <h3>Colagem de Fita de Borda (Filetagem)</h3>
+              <p>Aplicação de fita de borda em 1, 2 ou 4 lados das peças cortadas, com refilagem uniforme e sem lascas.</p>
+              <div class="catalog-specs">Fita fina 0,40 mm ou espessa · Acabamento limpo</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_filetagem" data-wa-message="Olá! Gostaria de consultar valores de filetagem (colagem de fita de borda).">
+              Consultar filetagem no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Ferramenta Própria</span>
+              </div>
+              <h3>Otimização de Plano de Corte Online</h3>
+              <p>Simule gratuitamente quantas chapas seu móvel vai gastar e visualize o desenho técnico antes de fechar a compra.</p>
+              <div class="catalog-specs">Acesso gratuito · Sem cadastro · Envio direto para a serra</div>
+            </div>
+            <a href="/plano-de-corte" class="btn btn--yellow btn--sm" data-track-source="catalog_servicos_cutplan">
+              Abrir Plano de Corte Agora
+            </a>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Organização</span>
+              </div>
+              <h3>Separação &amp; Identificação de Peças</h3>
+              <p>Entrega organizada conforme o seu plano de corte, facilitando conferência no balcão e agilidade na hora de montar.</p>
+              <div class="catalog-specs">Retirada no Jardim Vazame ou entrega na região</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_identificacao" data-wa-message="Olá! Quero saber sobre prazos de corte, identificação de peças e entrega na minha região.">
+              Consultar prazo no WhatsApp
+            </button>
+          </article>
+        </div>
+
+        <!-- ABA 3: FERRAGENS & INSUMOS -->
+        <div class="catalog-panel" data-tab-panel="ferragens" role="tabpanel">
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Giro Diário</span>
+              </div>
+              <h3>Corrediças Telescópicas &amp; Ocultas</h3>
+              <p>Corrediças reforçadas de 250 mm a 500 mm (comuns e com amortecedor) para gavetas leves e pesadas.</p>
+              <div class="catalog-specs">Pronta entrega no balcão · Opções Metalnox</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_corredicas" data-wa-message="Olá! Quero consultar corrediças telescópicas disponíveis (medidas e valores).">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Giro Diário</span>
+              </div>
+              <h3>Dobradiças com Amortecedor &amp; Pistões</h3>
+              <p>Dobradiças caneco 35 mm (reta, curva e supercurva) com fechamento suave, além de pistões a gás para basculantes.</p>
+              <div class="catalog-specs">Caneco 35 mm · Pistões 60N / 80N / 100N</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_dobradicas" data-wa-message="Olá! Gostaria de consultar dobradiças com amortecedor e pistões a gás.">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag catalog-tag--red">Linha Profissional Freud</span>
+              </div>
+              <h3>Serras Circulares, Discos &amp; Ferramentas</h3>
+              <p>Discos de serra profissionais Freud para MDF e madeira, fresas, brocas, estiletes e ferramentas manuais de oficina.</p>
+              <div class="catalog-specs">Corte limpo sem lascar o revestimento do MDF</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_serras_freud" data-wa-message="Olá! Gostaria de consultar serras circulares Freud e ferramentas disponíveis na loja.">
+              Consultar serras no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Insumos</span>
+              </div>
+              <h3>Colas, Parafusos, Puxadores &amp; Perfis</h3>
+              <p>Cola de contato, cola PVA, adesivos instantâneos, silicones, parafusos chipboard, cantoneiras, puxadores perfil e tapa-furos.</p>
+              <div class="catalog-specs">Tudo no mesmo balcão junto com o seu MDF</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_insumos" data-wa-message="Olá! Quero consultar disponibilidade de colas, parafusos, puxadores e insumos de marcenaria.">
+              Consultar disponibilidade no WhatsApp
+            </button>
+          </article>
+        </div>
+
+        <!-- ABA 4: KITS PRONTOS SOB MEDIDA (B2C) -->
+        <div class="catalog-panel" data-tab-panel="kits" role="tabpanel">
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Projeto Rápido</span>
+              </div>
+              <h3>Kit Prateleira ou Nicho sob Medida</h3>
+              <p>MDF cortado e filetado exatamente na medida da sua parede, já acompanhado de suportes invisíveis ou mãos francesas + buchas e parafusos.</p>
+              <div class="catalog-specs">Ideal para sala, quarto, lavanderia e despensa</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_kit_prateleira" data-wa-message="Olá! Quero orçar um Kit Prateleira/Nicho sob medida com MDF cortado, fita de borda e suportes.">
+              Orçar Kit Prateleira no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Home Office</span>
+              </div>
+              <h3>Kit Tampo de Mesa / Escrivaninha</h3>
+              <p>Tampo em MDF 18 mm ou engrossado com fita de borda nos 4 lados e cantos alinhados, pronto para instalar sobre cavaletes ou base metálica.</p>
+              <div class="catalog-specs">Corte sob medida · Acabamento resistente</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_kit_tampo" data-wa-message="Olá! Quero orçar um Kit Tampo de Mesa/Escrivaninha em MDF cortado e filetado.">
+              Orçar Kit Tampo no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Reforma Sem Trocar o Móvel</span>
+              </div>
+              <h3>Kit Renovação de Armário</h3>
+              <p>Atualize portas e gavetas trocando dobradiças antigas por amortecedor, corrediças telescópicas novas e puxadores modernos.</p>
+              <div class="catalog-specs">Ajudamos a conferir o modelo exato pelo WhatsApp</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_kit_renovacao" data-wa-message="Olá! Quero renovar meu armário com dobradiças, corrediças e puxadores novos.">
+              Orçar Kit Renovação no WhatsApp
+            </button>
+          </article>
+
+          <article class="catalog-card">
+            <div>
+              <div class="catalog-card__top">
+                <span class="catalog-tag">Sob Encomenda</span>
+              </div>
+              <h3>Painéis Ripados &amp; Portas Sob Medida</h3>
+              <p>Traga as dimensões do seu vão ou parede e cortamos as tiras ou portas sob medida, já filetadas para instalação limpa.</p>
+              <div class="catalog-specs">Envie altura, largura e cor desejada</div>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" data-wa-source="cat_kit_paineis" data-wa-message="Olá! Quero orçar corte sob medida para painel/portas em MDF.">
+              Orçar Painel/Portas no WhatsApp
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. FAIXA NEUTRA DE MARCAS PARCEIRAS (ISOLAMENTO VISUAL DO BRAND BOARD)
+         =================================================================== -->
+    <section class="partners-strip" aria-label="Marcas parceiras em estoque">
+      <div class="container partners-inner">
+        <div class="partners-copy">
+          <strong>Marcas de confiança na loja</strong>
+          <span>Trabalhamos com linhas reconhecidas pelos marceneiros para corte preciso e ferragem durável.</span>
+        </div>
+        <div class="partners-badges">
+          <div class="partner-box">
+            <span class="partner-mark partner-mark--freud">FREUD</span>
+            <span class="partner-desc">Serras circulares &amp; lâminas profissionais para MDF</span>
           </div>
-
-          <div>
-            <div class="card">
-              <div class="card-title" style="margin-bottom:12px;">🪚 Serviços Especializados</div>
-              <div style="display:flex;flex-direction:column;gap:14px;font-size:0.9rem;">
-                <div>
-                  <div style="color:var(--accent);font-weight:700;">✂️ Corte Industrial na Seccionadora Tecmatic FIT 2.9</div>
-                  <div style="color:var(--text-muted);">Cortes no esquadro exato com lâmina industrial de 4.0mm e riscador, sem lascas e tiras longitudinais de 2,75m.</div>
-                </div>
-                <div>
-                  <div style="color:var(--accent);font-weight:700;">📏 Filetagem &amp; Colagem de Fita de Borda 0.40mm</div>
-                  <div style="color:var(--text-muted);">Colagem térmica Hot-Melt com fita Branco TX 0.40mm para acabamento limpo e proteção contra umidade.</div>
-                </div>
-                <div>
-                  <div style="color:var(--accent);font-weight:700;">🪵 Estoque Pronta-Entrega MDF Branco TX</div>
-                  <div style="color:var(--text-muted);">Chapas padrão 2750 × 1850 mm nas espessuras 6mm (fundos), 15mm e 18mm.</div>
-                </div>
-                <div>
-                  <div style="color:var(--accent);font-weight:700;">🔩 Balcão Completo de Ferragens</div>
-                  <div style="color:var(--text-muted);">Dobradiças slow-motion, corrediças telescópicas e invisíveis, puxadores perfil, parafusos e colas.</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-title" style="margin-bottom:8px;">🚚 Região de Atendimento &amp; Entrega</div>
-              <div class="city-tags">
-                <span class="city-tag">Embu das Artes</span>
-                <span class="city-tag">Taboão da Serra</span>
-                <span class="city-tag">Itapecerica da Serra</span>
-                <span class="city-tag">Cotia</span>
-                <span class="city-tag">Zona Sul / Grande SP</span>
-              </div>
-              <p style="color:var(--text-muted);font-size:0.86rem;">
-                🚗 <b>Retirada na loja:</b> Carregamento facilitado para carretinhas, pick-ups e furgões.<br />
-                📦 <b>Entrega na obra/marcenaria:</b> Motorista parceiro na região.
-              </p>
-            </div>
+          <div class="partner-box">
+            <span class="partner-mark partner-mark--metalnox">METALNOX</span>
+            <span class="partner-desc">Ferragens, corrediças, dobradiças e pistões</span>
           </div>
         </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- VISUALIZADOR TELA CHEIA COM PAGINAÇÃO (MOBILE-FIRST) -->
-  <div class="fs-viewer" id="fullscreenViewer" aria-hidden="true">
-    <div class="fs-topbar">
-      <div>
-        <div class="fs-title" id="fsTitle">Chapa #1 de 1</div>
-        <div style="font-size:0.76rem;color:var(--text-muted);" id="fsSubtitle">Deslize para o lado ou use os botões abaixo para passar de chapa</div>
       </div>
-      <div class="fs-controls">
-        <button class="btn btn-secondary btn-sm" id="fsZoomOut" title="Diminuir zoom">🔍−</button>
-        <button class="btn btn-secondary btn-sm" id="fsZoomFit" title="Ajustar à tela">Ajustar</button>
-        <button class="btn btn-secondary btn-sm" id="fsZoomIn" title="Aumentar zoom">🔍+</button>
-        <button class="btn btn-secondary btn-sm" id="fsToggleGuide">🪚 Ocultar Roteiro</button>
-        <button class="btn btn-primary btn-sm" id="fsDlSheet">📥 Baixar Chapa</button>
-        <button class="btn btn-secondary btn-sm" id="fsDlAll">📥 Guia Completo</button>
-        <button class="btn btn-danger btn-sm" id="fsClose">✕ Fechar</button>
+    </section>
+
+    <!-- ===================================================================
+         6. DESTAQUE EXCLUSIVO — PLANO DE CORTE ONLINE (CHOCOLATE)
+         =================================================================== -->
+    <section class="section section--chocolate">
+      <div class="container spotlight-grid">
+        <div>
+          <span class="eyebrow eyebrow--dark">Ferramenta exclusiva e gratuita</span>
+          <h2 class="display-title display-title--light">Plano de Corte Online antes de fechar a compra</h2>
+          <p style="margin:14px 0 0;color:var(--cream);opacity:0.9;">
+            Nosso otimizador funciona direto no navegador do seu celular ou computador — sem instalar nada e sem esperar retorno para saber quantas chapas vai usar.
+          </p>
+
+          <ul class="spotlight-list">
+            <li>
+              <span class="spotlight-num">1</span>
+              <span><strong>Lance as medidas do seu jeito:</strong> digite na tabela, cole uma lista de texto do WhatsApp, leia uma foto de rascunho ou gere um móvel padrão.</span>
+            </li>
+            <li>
+              <span class="spotlight-num">2</span>
+              <span><strong>Veja o aproveitamento real na hora:</strong> desenho técnico de todas as chapas, sobras limpas e sequência exata de cortes para a seccionadora.</span>
+            </li>
+            <li>
+              <span class="spotlight-num">3</span>
+              <span><strong>Envie pronto para o nosso WhatsApp:</strong> baixe ou compartilhe a imagem do guia junto com a lista de peças e ferragens para agilizar seu orçamento.</span>
+            </li>
+          </ul>
+
+          <a href="/plano-de-corte" class="btn btn--yellow btn--lg" data-track-source="spotlight_cta">
+            Acessar Calculadora de Plano de Corte
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <div class="spotlight-card">
+          <div class="spotlight-metrics">
+            <div class="spotlight-metric">
+              <div class="spotlight-metric__num">100%</div>
+              <div class="spotlight-metric__label">Gratuito para simular e baixar o guia PNG</div>
+            </div>
+            <div class="spotlight-metric">
+              <div class="spotlight-metric__num">2750×1850</div>
+              <div class="spotlight-metric__label">Chapa padrão configurada (ou sob medida)</div>
+            </div>
+            <div class="spotlight-metric">
+              <div class="spotlight-metric__num">2 Estágios</div>
+              <div class="spotlight-metric__label">Sequência real de guilhotina para a serra</div>
+            </div>
+            <div class="spotlight-metric">
+              <div class="spotlight-metric__num">Direto</div>
+              <div class="spotlight-metric__label">Vai pronto para o WhatsApp da loja</div>
+            </div>
+          </div>
+          <p style="margin:0;font-size:0.86rem;color:var(--gold-soft);">
+            Dica: você também pode adicionar corrediças, dobradiças, fitas e parafusos junto com o seu plano para retirar tudo em uma única viagem.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         7. COMO FUNCIONA (3 PASSOS SEM ATRITO)
+         =================================================================== -->
+    <section id="como-funciona" class="section section--paper">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Processo simples</span>
+          <h2 class="display-title">Como funciona o pedido em 3 passos</h2>
+          <p>Pensado para quem tem obra esperando e precisa de resposta objetiva.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-number">01</div>
+            <h3>Monte ou envie suas medidas</h3>
+            <p>Use nosso Plano de Corte Online gratuito ou mande sua lista de peças e ferragens direto no WhatsApp.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">02</div>
+            <h3>Validamos e orçamos rápido</h3>
+            <p>Conferimos estoque de chapas, fitas de borda e ferragens no balcão com transparência antes de cortar.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">03</div>
+            <h3>Corte preciso e retirada na loja</h3>
+            <p>Peças cortadas na seccionadora, filetadas e separadas para retirada no Jardim Vazame ou entrega na região.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         8. ESTRUTURA REAL DA LOJA & PROVA SOCIAL
+         =================================================================== -->
+    <section id="estrutura" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Loja Física em Embu das Artes</span>
+          <h2 class="display-title">Estrutura real, estoque pronto e atendimento de balcão</h2>
+          <p>
+            Espaços reservados para as fotos oficiais da loja no Jardim Vazame. Assim que enviar as imagens, elas entram automaticamente nesta galeria.
+          </p>
+        </div>
+
+        <div class="trust-banner">
+          <div>
+            <div class="trust-stars" aria-label="Avaliação dos clientes no Google">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Já cortou ou comprou com a gente?</h3>
+            <p>Sua avaliação no Google ajuda outros marceneiros e clientes de Embu das Artes a encontrarem atendimento técnico de confiança.</p>
+          </div>
+
+          <a
+            href="/avaliar"
+            data-config-link="google-review"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--yellow"
+          >
+            Avaliar no Google
+          </a>
+        </div>
+
+        <div class="gallery-grid">
+          <!-- Slot 1 (Placeholder: Fachada da loja) -->
+          <figure class="photo-card" data-photo-slot="fachada">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 01</span>
+              <span class="photo-placeholder__hint">Fachada da loja no Jardim Vazame (tirar do outro lado da rua em luz do dia)</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Fachada da Loja — Jardim Vazame</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 2 (Placeholder: Estoque de MDF) -->
+          <figure class="photo-card" data-photo-slot="estoqueMdf">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 02</span>
+              <span class="photo-placeholder__hint">Estoque de chapas MDF Branco TX, madeirados e compensados</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Estoque de MDF &amp; Chapas</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 3 (Placeholder: Corte na seccionadora) -->
+          <figure class="photo-card" data-photo-slot="corteSerra">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 03</span>
+              <span class="photo-placeholder__hint">Corte de chapa na seccionadora Tecmatic FIT 2.9</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Corte de Precisão na Seccionadora</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 4 (Placeholder: Filetagem em close) -->
+          <figure class="photo-card" data-photo-slot="filetagemClose">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v3M15 6v4M19 6v3"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 04</span>
+              <span class="photo-placeholder__hint">Close da borda filetada com régua mostrando acabamento limpo</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Acabamento em Fita de Borda</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 5 (Placeholder: Painel de ferragens) -->
+          <figure class="photo-card" data-photo-slot="painelFerragens">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 05</span>
+              <span class="photo-placeholder__hint">Painel de ferragens, corrediças, dobradiças e rolos de fita</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Balcão de Ferragens &amp; Fitas</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+
+          <!-- Slot 6 (Placeholder: Colas, serras e insumos) -->
+          <figure class="photo-card" data-photo-slot="paredeInsumos">
+            <div class="photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span class="photo-placeholder__tag">Placeholder · Foto 06</span>
+              <span class="photo-placeholder__hint">Colas de contato, adesivos, discos de serra e ferramentas</span>
+            </div>
+            <figcaption class="photo-caption">
+              <span>Colas, Serras &amp; Insumos</span>
+              <span class="photo-badge">Placeholder</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         9. GERADOR RÁPIDO DE ORÇAMENTO (MINI-FORMULÁRIO -> WHATSAPP)
+         =================================================================== -->
+    <section id="orcamento-rapido" class="section section--paper">
+      <div class="container quote-layout">
+        <div>
+          <span class="eyebrow">Atendimento sem atrito</span>
+          <h2 class="display-title">Peça um orçamento rápido direto no WhatsApp</h2>
+          <p style="margin:14px 0 18px;color:var(--ink-muted);">
+            Não precisa abrir o Plano de Corte completo se você já sabe o que quer ou precisa só de ferragens, chapas ou uma dúvida técnica. Preencha em 20 segundos e já abre a mensagem organizada no nosso WhatsApp principal.
+          </p>
+          <ul class="check-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Canal prioritário online: <strong class="tabular" data-config-text="whatsapp">(11) 95281-1775</strong></span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Se tiver várias peças para cortar, use o <a href="/plano-de-corte" style="text-decoration:underline;font-weight:700;color:var(--choc-900);">Plano de Corte Online</a> para ver quantas chapas vai usar.</span>
+            </li>
+          </ul>
+        </div>
+
+        <form id="quick-quote-form" class="quote-form-card">
+          <div class="form-group">
+            <span class="form-label">1. Qual é o seu perfil?</span>
+            <div class="radio-row">
+              <label class="choice-chip">
+                <input type="radio" name="profile" value="Marceneiro / Profissional" checked />
+                Marceneiro / Profissional
+              </label>
+              <label class="choice-chip">
+                <input type="radio" name="profile" value="Projeto Próprio / Reforma" />
+                Projeto Próprio / Reforma
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">2. O que você precisa?</span>
+            <div class="checkbox-grid">
+              <label class="choice-chip">
+                <input type="checkbox" name="needs" value="Chapas de MDF / Compensado" checked />
+                Chapas de MDF / Compensado
+              </label>
+              <label class="choice-chip">
+                <input type="checkbox" name="needs" value="Serviço de Corte sob Medida" />
+                Serviço de Corte sob Medida
+              </label>
+              <label class="choice-chip">
+                <input type="checkbox" name="needs" value="Colagem de Fita de Borda (Filetagem)" />
+                Filetagem (Fita de Borda)
+              </label>
+              <label class="choice-chip">
+                <input type="checkbox" name="needs" value="Ferragens, Serras e Insumos" />
+                Ferragens, Serras e Insumos
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="quote-name" class="form-label">3. Seu nome ou marcenaria (opcional)</label>
+            <input id="quote-name" type="text" class="input-control" placeholder="Ex: Marcenaria Oliveira" />
+          </div>
+
+          <div class="form-group">
+            <label for="quote-details" class="form-label">4. Espessura, cor, medidas ou itens desejados</label>
+            <textarea
+              id="quote-details"
+              rows="3"
+              class="input-control"
+              placeholder="Ex: 2 chapas MDF Branco TX 15mm + corte + 6 pares de corrediça telescópica 450mm..."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--wa btn--lg btn--block">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Enviar Pedido no WhatsApp
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         10. FAQ TÉCNICO (SEO LOCAL + SCHEMA FAQPAGE)
+         =================================================================== -->
+    <section id="faq" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Dúvidas frequentes</span>
+          <h2 class="display-title">Perguntas sobre corte, chapas e atendimento</h2>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>Vocês vendem MDF já cortado sob medida em Embu das Artes?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Sim. Fornecemos chapas de MDF Branco TX, madeirados e unicolores (6 mm, 15 mm e 18 mm) já cortados na medida exata na nossa seccionadora Tecmatic FIT 2.9, com retirada no Jardim Vazame ou entrega na região.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Como funciona a otimização do plano de corte?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              No nosso <a href="/plano-de-corte" style="text-decoration:underline;font-weight:700;">Plano de Corte Online gratuito</a>, você digita as peças, cola uma lista de texto do WhatsApp ou envia uma foto. O sistema calcula a melhor distribuição na chapa de 2750 × 1850 mm considerando a espessura da serra e o refilo, exibindo o aproveitamento real e a ordem de corte antes da compra.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Vocês fazem filetagem (colagem de fita de borda)?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Sim. Realizamos a colagem de fita de borda nos lados escolhidos (1 comprimento, 2 comprimentos ou 4 lados), garantindo acabamento alinhado e sem lascas para montagem imediata.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Atendem tanto marceneiros quanto cliente final para pequenas quantidades?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Sim. Atendemos marceneiros e montadores profissionais com demanda recorrente de chapas e ferragens, e também clientes residenciais que precisam de prateleiras, tampos, nichos ou kits de ferragens para reformas.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Como enviar as medidas para orçamento pelo WhatsApp?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Você pode montar a lista no Plano de Corte Online e enviar o guia pronto com um clique, preencher o formulário rápido acima ou chamar no WhatsApp principal <strong class="tabular">(11) 95281-1775</strong> informando material, espessura, comprimento × largura em milímetros e quais lados levam fita de borda.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Onde fica a Embu Ferragens e qual o horário de funcionamento?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Estamos na R. Augusto de Almeida Batista, 1942 - Jardim Vazame, Embu das Artes - SP (CEP 06826-060). Atendemos de segunda a sexta-feira das 08h00 às 17h30 e aos sábados das 08h00 às 12h00.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         11. LOCALIZAÇÃO, CONTATOS & ÁREA DE ATENDIMENTO (AREIA DA FACHADA #D5C999)
+         =================================================================== -->
+    <section id="localizacao" class="section section--sand">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Venha até o balcão</span>
+          <h2 class="display-title">Localização e canais oficiais de atendimento</h2>
+          <p style="color:var(--ink);">
+            Fácil acesso para retirada de chapas e ferragens em Embu das Artes e toda a região sudoeste / Zona Sul de SP.
+          </p>
+        </div>
+
+        <div class="location-grid">
+          <div class="location-card">
+            <div class="info-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <div>
+                <strong>Endereço</strong>
+                <div>R. Augusto de Almeida Batista, 1942 - Jardim Vazame<br />Embu das Artes - SP · CEP <span class="tabular">06826-060</span></div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div>
+                <strong>Horário de Funcionamento</strong>
+                <div class="tabular">Segunda a Sexta: 08h00 às 17h30<br />Sábado: 08h00 às 12h00 · Domingo: Fechado</div>
+              </div>
+            </div>
+
+            <!-- Hierarquia oficial de telefones: 1º Online, 2º Balcão -->
+            <div class="phones-stack">
+              <div class="phone-entry">
+                <div class="phone-entry__meta">
+                  <span>1º Canal · Presença Online &amp; Orçamentos</span>
+                  <b data-config-text="whatsapp">(11) 95281-1775</b>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--wa btn--sm"
+                  data-wa-source="location_primary_wa"
+                  data-wa-channel="primary"
+                  data-wa-message="Olá Embu Ferragens! Vi o endereço no site e gostaria de falar com o atendimento online."
+                >
+                  Chamar no WhatsApp
+                </button>
+              </div>
+
+              <div class="phone-entry" style="padding-top:10px;border-top:1px solid var(--line);">
+                <div class="phone-entry__meta">
+                  <span>2º Canal · Atendimento Loja / Balcão</span>
+                  <b data-config-text="whatsapp-secondary">(11) 97805-7030</b>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--outline btn--sm"
+                  data-wa-source="location_secondary_wa"
+                  data-wa-channel="secondary"
+                  data-wa-message="Olá! Gostaria de falar com o balcão da Embu Ferragens e Madeiras."
+                >
+                  WhatsApp Balcão
+                </button>
+              </div>
+            </div>
+
+            <div class="route-actions">
+              <a
+                href="#"
+                data-config-link="maps"
+                data-track-route="google_maps"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--choc btn--sm"
+              >
+                Abrir no Google Maps
+              </a>
+              <a
+                href="#"
+                data-config-link="waze"
+                data-track-route="waze"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--outline btn--sm"
+              >
+                Traçar Rota no Waze
+              </a>
+            </div>
+
+            <div>
+              <strong style="display:block;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--bronze);">
+                Regiões atendidas diariamente
+              </strong>
+              <div class="areas-list">
+                <span class="area-tag">Jardim Vazame</span>
+                <span class="area-tag">Embu das Artes</span>
+                <span class="area-tag">Taboão da Serra</span>
+                <span class="area-tag">Campo Limpo</span>
+                <span class="area-tag">Capão Redondo</span>
+                <span class="area-tag">Itapecerica da Serra</span>
+                <span class="area-tag">Zona Sul de SP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-frame">
+            <iframe
+              title="Mapa de localização — Embu Ferragens e Madeiras"
+              data-config-map="embed"
+              src="https://www.google.com/maps?q=R.+Augusto+de+Almeida+Batista,+1942+-+Jardim+Vazame,+Embu+das+Artes+-+SP,+06826-060&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       12. RODAPÉ (CHOCOLATE ESCURO) & BOTÃO FLUTUANTE WHATSAPP
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-link" style="margin-bottom:12px;">
+            <span class="brand-wordmark">
+              <span class="brand-wordmark__main">Embu Ferragens &amp; Madeiras</span>
+              <span class="brand-wordmark__sub">Madeiras · Ferragens · Corte sob Medida</span>
+            </span>
+          </div>
+          <p style="margin:0;font-size:0.88rem;color:var(--gold-soft);max-width:380px;">
+            R. Augusto de Almeida Batista, 1942 - Jardim Vazame, Embu das Artes - SP, CEP 06826-060.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul class="footer-links">
+            <li><a href="/plano-de-corte" data-track-source="footer_cutplan">Plano de Corte Online</a></li>
+            <li><a href="#catalogo">Catálogo de Produtos &amp; Serviços</a></li>
+            <li><a href="#orcamento-rapido">Orçamento Rápido</a></li>
+            <li><a href="/avaliar">Avaliar no Google</a></li>
+            <li><a href="/privacidade">Política de Privacidade (LGPD)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Canais Oficiais</h4>
+          <ul class="footer-links">
+            <li>1º WhatsApp (Online): <strong class="tabular" data-config-text="whatsapp">(11) 95281-1775</strong></li>
+            <li>2º WhatsApp (Balcão): <strong class="tabular" data-config-text="whatsapp-secondary">(11) 97805-7030</strong></li>
+            <li>
+              <a href="https://instagram.com/embu.ferragens" data-config-link="instagram" target="_blank" rel="noopener noreferrer">
+                Instagram: @embu.ferragens
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Embu Ferragens e Madeiras · embuferragens.com.br</span>
+        <span>Atendimento em Embu das Artes e Região Sudoeste / Zona Sul de SP</span>
       </div>
     </div>
-
-    <div class="fs-stage" id="fsStage">
-      <div class="fs-canvas-wrap" id="fsCanvasWrap">
-        <canvas class="fs-canvas" id="fsCanvas"></canvas>
-      </div>
-      <div class="fs-guide-panel" id="fsGuidePanel"></div>
-    </div>
-
-    <div class="fs-bottombar">
-      <button class="btn btn-secondary" id="fsPrev">◀ Chapa Anterior</button>
-      <div class="fs-page-dots" id="fsPageDots"></div>
-      <button class="btn btn-primary" id="fsNext">Próxima Chapa ▶</button>
-    </div>
-  </div>
-
-  <!-- MODAL PAINEL ADMIN -->
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal-dialog">
-      <div class="card-header">
-        <div class="card-title">🔒 Painel Administrativo — Embu Ferragens</div>
-        <button class="btn btn-secondary btn-sm" id="btnCloseAdmin">✕ Fechar</button>
-      </div>
-      <div id="adminModalBody"></div>
-    </div>
-  </div>
-
-  <!-- RODAPÉ -->
-  <footer class="footer">
-    🏬 <b>Embu Ferragens e Madeiras</b> — Rua Augusto de Almeida Batista, 1942, Jd. Vazame, Embu das Artes - SP<br />
-    📞 WhatsApp: (11) 95281-1775 &nbsp;|&nbsp; Fixo: (11) 97805-7030 &nbsp;|&nbsp; 🕒 Seg a Sex: 08:00 às 17:30 • Sáb: 08:00 às 12:00<br />
-    <span style="font-size:0.75rem;color:var(--text-dim);">Sistema Nativo de Otimização de Corte • Infraestrutura Edge Cloudflare (Online 24h)</span>
   </footer>
 
-  <div class="toast" id="toast"></div>
+  <!-- Botão Flutuante Discreto de WhatsApp (1º Canal) -->
+  <a
+    href="#"
+    class="wa-floating"
+    data-wa-floating
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Falar no WhatsApp com a Embu Ferragens"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+    <span>WhatsApp</span>
+  </a>
 
-  <!-- QRCodeJS (leve) com fallback automático em web/pix.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="/web/solver.js?v=20261215b"></script>
-  <script src="/web/pix.js?v=20261215b"></script>
-  <script src="/web/app.js?v=20261215b"></script>
 </body>
 </html>

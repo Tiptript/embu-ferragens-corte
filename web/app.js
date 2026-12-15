@@ -1,6 +1,7 @@
 /**
  * Aplicação Comercial Web Nativa — Embu Ferragens e Madeiras
- * Roda 100% no Cloudflare Pages (Edge CDN) — Zero hibernação, abertura instantânea.
+ * Motor 100% client-side integrado na rota /plano-de-corte.
+ * Preserva integralmente a lógica do solver 2-estágios, Pix EMV e extração IA (/api/gemini).
  */
 
 (function () {
@@ -9,7 +10,9 @@
   const DEFAULT_CONFIG = {
     admin_senha_hash: 'embu2026',
     proteger_motor_antes_whatsapp: false,
+    // 1º WhatsApp (Principal — Presença Online / Orçamentos)
     whatsapp_loja: '5511952811775',
+    whatsapp_secundario_display: '(11) 97805-7030',
     pix_chave: '123vini.dias@gmail.com',
     pix_titular: 'VINICIUS DIAS',
     pix_cidade: 'EMBU DAS ARTES',
@@ -29,6 +32,17 @@
     refilo_padrao: 10.0,
     sentido_corte_padrao: 'comprimento',
   };
+
+  const HARDWARE_OPTIONS = [
+    'Corrediças telescópicas (par)',
+    'Dobradiças caneco 35mm com amortecedor',
+    'Pistões a gás para basculante',
+    'Parafusos chipboard / buchas',
+    'Cola de contato / cola PVA',
+    'Puxadores perfil ou alça',
+    'Fita de borda extra (rolo)',
+    'Disco de serra Freud para MDF',
+  ];
 
   const DEFAULT_PIECES = [
     { id: 'P1', nome: 'Lateral Armário', comprimento_mm: 1850, largura_mm: 500, quantidade: 2, fita: '1 Comprimento' },
@@ -58,10 +72,17 @@
     logistica: 'balcao',
     nomeCliente: '',
     enderecoEntrega: '',
+    ferragensSelecionadas: [],
     pixPago: false,
     lastPixCode: '',
     lastTxId: '',
   };
+
+  function track(name, params) {
+    if (typeof window.embuTrackEvent === 'function') {
+      window.embuTrackEvent(name, params || {});
+    }
+  }
 
   function loadConfig() {
     try {
@@ -158,7 +179,7 @@
     for (const [mat, preco] of Object.entries(precos)) {
       const opt = document.createElement('option');
       opt.value = mat;
-      opt.textContent = `${mat} — ${brl(preco)} / chapa`;
+      opt.textContent = `${mat} — ${brl(preco)} / chapa (est.)`;
       if (mat === state.material) opt.selected = true;
       sel.appendChild(opt);
     }
@@ -192,7 +213,7 @@
               </select>
             </td>
             <td style="text-align:right;white-space:nowrap;">
-              <button class="btn btn-danger btn-sm" data-del="${i}" title="Remover peça">✕</button>
+              <button class="btn btn-danger btn-sm" data-del="${i}" title="Remover peça">Remover</button>
             </td>
           </tr>`
         )
@@ -233,7 +254,7 @@
   }
 
   // =========================================================
-  // OTIMIZAÇÃO DE CORTE (100% NO NAVEGADOR EM < 15ms)
+  // OTIMIZAÇÃO DE CORTE (100% NO NAVEGADOR)
   // =========================================================
 
   function executarOtimizacao() {
@@ -307,8 +328,15 @@
       valorTotal: fin.total,
     });
 
+    track('cut_plan_optimize', {
+      material: state.material,
+      sheets: out.chapas.length,
+      pieces: expanded.length,
+      utilization_pct: Number(aprovGlobal.toFixed(1)),
+    });
+
     renderResultBanner();
-    toast(`✅ Plano otimizado em ${out.tempoMs} ms! ${out.chapas.length} chapa(s) (${aprovGlobal.toFixed(1)}% útil).`);
+    toast(`Plano otimizado em ${out.tempoMs} ms: ${out.chapas.length} chapa(s) (${aprovGlobal.toFixed(1)}% útil).`);
   }
 
   function calcularFinanceiro() {
@@ -324,12 +352,12 @@
     if (state.config.modo_cobranca_corte === 'por_corte') {
       const pu = Number(state.config.preco_por_corte || 4.0);
       valorCorte = r.totalCortes * pu;
-      labelCorte = `🪚 Corte ${state.config.seccionadora_modelo} (${r.totalCortes} cortes × ${brl(pu)})`;
+      labelCorte = `Corte ${state.config.seccionadora_modelo} (${r.totalCortes} cortes × ${brl(pu)})`;
       zapCorte = `• Serviço de Corte (${r.totalCortes} cortes na ${state.config.seccionadora_modelo} x ${brl(pu)}): ${brl(valorCorte)}`;
     } else {
       const pc = Number(state.config.preco_corte_por_chapa || 35.0);
       valorCorte = qtdChapas * pc;
-      labelCorte = `🪚 Corte Seccionadora (${qtdChapas} chapa(s) × ${brl(pc)})`;
+      labelCorte = `Corte Seccionadora (${qtdChapas} chapa(s) × ${brl(pc)})`;
       zapCorte = `• Serviço de Corte (${qtdChapas} chapa(s)): ${brl(valorCorte)}`;
     }
 
@@ -365,22 +393,22 @@
       <div class="banner-success">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <div style="color:#6ee7b7;font-weight:800;font-size:1.05rem;margin-bottom:4px;">✅ Plano de Corte Grátis Gerado com Sucesso!</div>
-            <div style="color:#ecfdf5;font-size:0.92rem;">
-              <b>${r.chapas.length} chapa(s)</b> de ${escapeHtml(r.material)} &nbsp;•&nbsp;
-              Aproveitamento: <b>${r.aprovGlobal.toFixed(1)}%</b> &nbsp;•&nbsp;
-              Cortes: <b>${r.totalCortes}</b> &nbsp;•&nbsp;
-              Estimativa: <b style="color:#4ade80;">${brl(fin.total)}</b> &nbsp;•&nbsp;
+            <div class="banner-success__title">Plano de Corte Grátis Gerado com Sucesso</div>
+            <div class="banner-success__meta">
+              <b>${r.chapas.length} chapa(s)</b> de ${escapeHtml(r.material)} &nbsp;·&nbsp;
+              Aproveitamento: <b>${r.aprovGlobal.toFixed(1)}%</b> &nbsp;·&nbsp;
+              Cortes: <b>${r.totalCortes}</b> &nbsp;·&nbsp;
+              Estimativa: <b class="banner-success__price">${brl(fin.total)}</b> &nbsp;·&nbsp;
               Tempo: <b>${r.tempoMs} ms</b>
             </div>
-            <div style="color:#fde68a;font-size:0.82rem;margin-top:6px;">
-              ⚠️ <b>Aviso:</b> Os preços exibidos são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.
+            <div class="banner-success__note">
+              <b>Aviso:</b> Os preços exibidos são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btnGoFullscreen">🔍 Ver em Tela Cheia</button>
-            <button class="btn btn-secondary btn-sm" id="btnGoMapa">📐 Mapa &amp; Roteiro</button>
-            <button class="btn btn-secondary btn-sm" id="btnGoCheckout">📲 Enviar no WhatsApp →</button>
+            <button class="btn btn-primary btn-sm" id="btnGoFullscreen">Ver em Tela Cheia</button>
+            <button class="btn btn-secondary btn-sm" id="btnGoMapa">Mapa &amp; Roteiro</button>
+            <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoCheckout">Enviar no WhatsApp</button>
           </div>
         </div>
       </div>`;
@@ -390,8 +418,8 @@
   }
 
   /**
-   * Renderiza a lista de cortes em arco-íris (Vermelho -> Violeta) para ser usada
-   * no card do mapa, na aba Roteiro e dentro do visualizador em Tela Cheia.
+   * Renderiza a lista de cortes em arco-íris (Vermelho -> Violeta) para o card do mapa,
+   * aba Roteiro e visualizador em Tela Cheia.
    */
   function renderRainbowCutListHtml(cortes, twoCols = false) {
     const total = cortes.length;
@@ -413,7 +441,7 @@
 
     const fase1Html = `
       <div>
-        <div class="roteiro-group-label">━━ Fase 1: Tiras Longitudinais (Ponta a Ponta)</div>
+        <div class="roteiro-group-label">Fase 1: Tiras Longitudinais (Ponta a Ponta)</div>
         <ul class="cut-list">
           ${c1.length === 0 ? `<li class="cut-item">Faixa única na altura útil da chapa</li>` : c1.map((c) => makeItem(c, true)).join('')}
         </ul>
@@ -421,7 +449,7 @@
 
     const fase2Html = `
       <div>
-        <div class="roteiro-group-label">┅┅ Fase 2: Destopos nas Tiras</div>
+        <div class="roteiro-group-label">Fase 2: Destopos nas Tiras</div>
         <ul class="cut-list">
           ${c2.length === 0 ? `<li class="cut-item">Sem destopos adicionais</li>` : c2.map((c) => makeItem(c, false)).join('')}
         </ul>
@@ -434,11 +462,11 @@
     const endTxt = totalCortesExemplo ? `${totalCortesExemplo}º Violeta` : 'Último: Violeta';
     return `
       <div class="rainbow-legend">
-        <span style="font-weight:800;color:#fca5a5;">🌈 Guia Arco-Íris:</span>
-        <span style="font-weight:700;color:#f87171;">1º Vermelho</span>
+        <span style="font-weight:800;color:var(--choc-900);">Guia Arco-Íris:</span>
+        <span style="font-weight:700;color:#DC2626;">1º Vermelho</span>
         <div class="rainbow-bar"></div>
-        <span style="font-weight:700;color:#c4b5fd;">${endTxt}</span>
-        <span style="color:var(--text-muted);font-size:0.8rem;">Siga as cores na ordem 1, 2, 3… • Toque em qualquer chapa para <b>Tela Cheia + Zoom</b></span>
+        <span style="font-weight:700;color:#6D28D9;">${endTxt}</span>
+        <span style="color:var(--text-muted);font-size:0.8rem;">Siga as cores na ordem 1, 2, 3… · Toque em qualquer chapa para <b>Tela Cheia + Zoom</b></span>
       </div>`;
   }
 
@@ -451,7 +479,7 @@
     if (!container) return;
 
     if (!state.result) {
-      container.innerHTML = `<div class="banner-info">💡 Vá na aba <b>📋 Pedido & Peças</b> e clique em <b>🚀 OTIMIZAR CORTE & GERAR ORÇAMENTO</b> para visualizar seu plano de corte gratuitamente.</div>`;
+      container.innerHTML = `<div class="banner-info">Vá na aba <b>Pedido &amp; Peças</b> e clique em <b>Otimizar Corte e Gerar Orçamento</b> para visualizar seu plano de corte gratuitamente.</div>`;
       return;
     }
 
@@ -469,13 +497,12 @@
         kpiHtml +
         `
         <div class="banner-lock">
-          <div style="font-size:2.6rem;margin-bottom:8px;">🔒</div>
-          <h3 style="color:var(--accent);margin-bottom:10px;">Desenho Técnico e Mapa de Corte Protegidos</h3>
-          <p style="color:#cbd5e1;max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
+          <h3 style="color:var(--choc-900);margin-bottom:8px;">Desenho Técnico e Mapa de Corte Protegidos</h3>
+          <p style="color:var(--text-muted);max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
             O cálculo das suas peças foi concluído com alta precisão (aproveitamento exibido acima).<br>
-            Confirme o pedido na aba de fechamento para liberar os desenhos técnicos.
+            Confirme o pedido na aba de orçamento para liberar os desenhos técnicos.
           </p>
-          <button class="btn btn-primary" id="btnUnlockFromMapa">💳 Ir para Fechamento →</button>
+          <button class="btn btn-primary" id="btnUnlockFromMapa">Ir para Orçamento e WhatsApp</button>
         </div>`;
       document.getElementById('btnUnlockFromMapa')?.addEventListener('click', () => switchTab('checkout'));
       return;
@@ -485,13 +512,13 @@
       kpiHtml +
       `<div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <div style="font-weight:700;color:#6ee7b7;font-size:0.98rem;">🆓 Mapa &amp; Roteiro Liberados — Otimizado para Celular e Oficina</div>
+          <div style="font-weight:700;color:var(--success-text);font-size:0.96rem;">Mapa &amp; Roteiro Liberados — Otimizado para Celular e Oficina</div>
           <div style="font-size:0.84rem;color:var(--text-muted);">Abra em <b>Tela Cheia</b> para passar de página deslizando o dedo e dar zoom, ou baixe a imagem PNG em alta resolução.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="btnOpenFsFromMapa">🔍 Tela Cheia (Passar Páginas)</button>
-          <button class="btn btn-secondary btn-sm" id="btnDlGuiaFromMapa">📥 Baixar Guia Completo (PNG)</button>
-          <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoZapFromMapa">📲 WhatsApp →</button>
+          <button class="btn btn-primary btn-sm" id="btnOpenFsFromMapa">Tela Cheia (Passar Páginas)</button>
+          <button class="btn btn-secondary btn-sm" id="btnDlGuiaFromMapa">Baixar Guia Completo (PNG)</button>
+          <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoZapFromMapa">Enviar no WhatsApp</button>
         </div>
       </div>` +
       renderRainbowLegendHtml() +
@@ -513,12 +540,12 @@
       card.innerHTML = `
         <div class="card-header">
           <div>
-            <div class="card-title">📦 Chapa #${idx + 1} de ${r.chapas.length} — ${escapeHtml(r.material)} (${r.chapaW} × ${r.chapaH} mm)</div>
+            <div class="card-title">Chapa #${idx + 1} de ${r.chapas.length} — ${escapeHtml(r.material)} (${r.chapaW} × ${r.chapaH} mm)</div>
             <div class="card-subtitle" id="chapaMeta_${idx}">Renderizando...</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btnFsChapa_${idx}">🔍 Tela Cheia</button>
-            <button class="btn btn-secondary btn-sm" id="btnDlChapa_${idx}">📥 Baixar PNG</button>
+            <button class="btn btn-primary btn-sm" id="btnFsChapa_${idx}">Tela Cheia</button>
+            <button class="btn btn-secondary btn-sm" id="btnDlChapa_${idx}">Baixar PNG</button>
           </div>
         </div>
         <div class="mapa-roteiro-split">
@@ -526,7 +553,7 @@
             <canvas class="chapa-canvas" id="canvasChapa_${idx}" title="Clique para abrir em Tela Cheia com Zoom"></canvas>
           </div>
           <div class="roteiro-inline-box">
-            <div style="font-weight:800;color:#ffffff;font-size:0.92rem;margin-bottom:8px;">🌈 Ordem de Corte — Chapa #${idx + 1} (${cortes.length} cortes)</div>
+            <div style="font-weight:800;color:var(--choc-900);font-size:0.9rem;margin-bottom:8px;">Ordem de Corte — Chapa #${idx + 1} (${cortes.length} cortes)</div>
             ${renderRainbowCutListHtml(cortes, false)}
           </div>
         </div>`;
@@ -604,7 +631,7 @@
     const cortes = r.cortesPorChapa[idx] || [];
 
     document.getElementById('fsTitle').textContent = `Chapa #${idx + 1} de ${total} — ${r.material}`;
-    document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm • ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) • Zoom ${Math.round(fsState.zoom * 100)}%`;
+    document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm · ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) · Zoom ${Math.round(fsState.zoom * 100)}%`;
 
     const canvas = document.getElementById('fsCanvas');
     window.EmbuSolver.renderChapaCanvas(canvas, ch, {
@@ -621,19 +648,17 @@
 
     applyFullscreenZoom();
 
-    // Roteiro arco-íris sincronizado abaixo do desenho
     const guidePanel = document.getElementById('fsGuidePanel');
     const toggleBtn = document.getElementById('fsToggleGuide');
     guidePanel.style.display = fsState.showGuide ? 'block' : 'none';
-    if (toggleBtn) toggleBtn.textContent = fsState.showGuide ? '🪚 Ocultar Roteiro' : '🪚 Mostrar Roteiro';
+    if (toggleBtn) toggleBtn.textContent = fsState.showGuide ? 'Ocultar Roteiro' : 'Mostrar Roteiro';
     if (fsState.showGuide) {
       guidePanel.innerHTML =
-        `<div style="font-weight:800;color:#ffffff;font-size:0.98rem;margin-bottom:10px;">🌈 Roteiro de Corte — Chapa #${idx + 1} (${escapeHtml(state.config.seccionadora_modelo)})</div>` +
+        `<div style="font-weight:800;color:var(--choc-900);font-size:0.96rem;margin-bottom:10px;">Roteiro de Corte — Chapa #${idx + 1} (${escapeHtml(state.config.seccionadora_modelo)})</div>` +
         renderRainbowLegendHtml(cortes.length) +
         renderRainbowCutListHtml(cortes, true);
     }
 
-    // Paginação (botões e indicadores)
     const prevBtn = document.getElementById('fsPrev');
     const nextBtn = document.getElementById('fsNext');
     if (prevBtn) prevBtn.disabled = idx <= 0;
@@ -644,7 +669,7 @@
       dotsEl.innerHTML = r.chapas
         .map(
           (_, i) =>
-            `<button class="fs-page-dot ${i === idx ? 'active' : ''}" data-fs-page="${i}">Chapa ${i + 1}</button>`
+            `<button type="button" class="fs-page-dot ${i === idx ? 'active' : ''}" data-fs-page="${i}">Chapa ${i + 1}</button>`
         )
         .join('');
     }
@@ -667,7 +692,7 @@
     const r = state.result;
     if (r) {
       const cortes = r.cortesPorChapa[fsState.page] || [];
-      document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm • ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) • Zoom ${Math.round(fsState.zoom * 100)}%`;
+      document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm · ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) · Zoom ${Math.round(fsState.zoom * 100)}%`;
     }
   }
 
@@ -702,11 +727,11 @@
     a.href = canvas.toDataURL('image/png');
     a.download = filename;
     a.click();
-    toast(`📥 Imagem ${filename} baixada!`);
+    toast(`Imagem ${filename} baixada.`);
   }
 
   // =========================================================
-  // ABA 3: ROTEIRO DA SECCIONADORA (ARCO-ÍRIS SINCRONIZADO)
+  // ABA 3: ROTEIRO DA SECCIONADORA
   // =========================================================
 
   function renderRoteiroTab() {
@@ -714,32 +739,33 @@
     if (!container) return;
 
     if (!state.result) {
-      container.innerHTML = `<div class="banner-info">💡 Calcule o plano de corte na aba <b>📋 Pedido & Peças</b> para gerar a sequência exata da ${escapeHtml(state.config.seccionadora_modelo)}.</div>`;
+      container.innerHTML = `<div class="banner-info">Calcule o plano de corte na aba <b>Pedido &amp; Peças</b> para gerar a sequência exata da ${escapeHtml(state.config.seccionadora_modelo)}.</div>`;
       return;
     }
 
     if (isMapaBloqueado()) {
       container.innerHTML = `
         <div class="banner-lock">
-          <div style="font-size:2.6rem;margin-bottom:8px;">🪚</div>
-          <h3 style="color:var(--accent);margin-bottom:10px;">Roteiro da Seccionadora Protegido</h3>
-          <p style="color:#cbd5e1;max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
+          <h3 style="color:var(--choc-900);margin-bottom:8px;">Roteiro da Seccionadora Protegido</h3>
+          <p style="color:var(--text-muted);max-width:620px;margin:0 auto 18px auto;font-size:0.94rem;">
             A sequência técnica de 2 estágios (tiras longitudinais e destopos) para o operador da <b>${escapeHtml(state.config.seccionadora_modelo)}</b> é liberada após a confirmação do pedido no WhatsApp.
           </p>
-          <button class="btn btn-primary" id="btnUnlockFromRoteiro">💳 Ir para Fechamento →</button>
+          <button class="btn btn-primary" id="btnUnlockFromRoteiro">Ir para Orçamento e WhatsApp</button>
         </div>`;
       document.getElementById('btnUnlockFromRoteiro')?.addEventListener('click', () => switchTab('checkout'));
       return;
     }
 
     const r = state.result;
-    let html =
-      `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div>
-          <div class="card-title" style="margin-bottom:4px;">🪚 Sequência de Cortes de 2 Estágios — ${escapeHtml(state.config.seccionadora_modelo)}</div>
-          <div class="card-subtitle">Primeiro corte no comprimento (${r.chapaW} mm) • Serra ${r.kerf} mm • Refilo ${r.refilo} mm • Cores do arco-íris sincronizadas com o desenho.</div>
+    let html = `
+      <div class="card">
+        <div class="card-header" style="margin-bottom:4px;">
+          <div>
+            <div class="card-title">Sequência de Cortes de 2 Estágios — ${escapeHtml(state.config.seccionadora_modelo)}</div>
+            <div class="card-subtitle">Primeiro corte no comprimento (${r.chapaW} mm) · Espessura da serra ${r.kerf} mm · Refilo ${r.refilo} mm nas bordas.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnOpenFsFromRoteiro">Abrir em Tela Cheia</button>
         </div>
-        <button class="btn btn-primary btn-sm" id="btnOpenFsFromRoteiro">🔍 Abrir Mapa + Roteiro em Tela Cheia</button>
       </div>` + renderRainbowLegendHtml();
 
     r.chapas.forEach((_, idx) => {
@@ -747,8 +773,8 @@
       html += `
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🏷️ Chapa #${idx + 1} (${cortes.length} passadas de lâmina)</div>
-            <button class="btn btn-secondary btn-sm" data-rot-fs="${idx}">🔍 Ver Chapa #${idx + 1} em Tela Cheia</button>
+            <div class="card-title">Chapa #${idx + 1} (${cortes.length} passadas de lâmina)</div>
+            <button class="btn btn-secondary btn-sm" data-rot-fs="${idx}">Ver Chapa #${idx + 1} em Tela Cheia</button>
           </div>
           ${renderRainbowCutListHtml(cortes, true)}
         </div>`;
@@ -762,7 +788,7 @@
   }
 
   // =========================================================
-  // ABA 4: ORÇAMENTO, PIX & WHATSAPP
+  // ABA 4: ORÇAMENTO, FERRAGENS, PIX & WHATSAPP
   // =========================================================
 
   function renderCheckoutTab() {
@@ -783,9 +809,9 @@
 
       container.innerHTML = `
         <div class="card">
-          <div class="card-title" style="margin-bottom:8px;">💳 Estimativa Preliminar de Orçamento</div>
-          <div class="card-subtitle" style="margin-bottom:14px;">Clique em <b>🚀 OTIMIZAR CORTE</b> para gerar seu plano de corte gratuito, a imagem do guia e o orçamento estimado.</div>
-          <div class="banner-warn">⚠️ <b>Aviso:</b> Os preços exibidos no site são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.</div>
+          <div class="card-title" style="margin-bottom:6px;">Estimativa Preliminar de Orçamento</div>
+          <div class="card-subtitle" style="margin-bottom:14px;">Clique em <b>Otimizar Agora e Gerar Guia</b> para calcular o plano de corte gratuito, a imagem PNG das chapas e o orçamento estimado.</div>
+          <div class="banner-warn"><b>Aviso:</b> Os preços exibidos no site são estimativos e devem ser confirmados no atendimento da loja antes do pagamento.</div>
           <div class="invoice-box">
             <div class="invoice-row"><span>Material Selecionado:</span><b>${escapeHtml(state.material)}</b></div>
             <div class="invoice-row"><span>Total de Peças:</span><b>${totalPcs} un (${area.toFixed(2)} m²)</b></div>
@@ -793,7 +819,7 @@
             <div class="invoice-total"><span>Estimativa:</span><span>~${brl(chapasEst * precoChapa + estCorte)}</span></div>
           </div>
           <div style="margin-top:16px;">
-            <button class="btn btn-primary" id="btnCalcFromCheckout">🚀 Otimizar Agora & Gerar Guia</button>
+            <button class="btn btn-cta" id="btnCalcFromCheckout">Otimizar Agora e Gerar Guia</button>
           </div>
         </div>`;
       document.getElementById('btnCalcFromCheckout')?.addEventListener('click', () => {
@@ -818,14 +844,23 @@
 
     const bloqueado = isMapaBloqueado();
 
+    const hardwareChecksHtml = HARDWARE_OPTIONS.map((item, idx) => {
+      const checked = state.ferragensSelecionadas.includes(item) ? 'checked' : '';
+      return `
+        <label class="hardware-chip">
+          <input type="checkbox" class="chk-hardware-item" data-hw-idx="${idx}" value="${escapeHtml(item)}" ${checked} />
+          <span>${escapeHtml(item)}</span>
+        </label>`;
+    }).join('');
+
     container.innerHTML = `
       <div class="banner-warn">
-        ⚠️ <b>Atenção sobre valores:</b> O plano de corte é <b>100% gratuito</b>. Os preços de chapas, cortes, fita de borda e frete abaixo são <b>estimativos e devem ser confirmados com a loja no WhatsApp antes de efetuar o pagamento</b>.
+        <b>Atenção sobre valores:</b> O plano de corte é <b>100% gratuito</b>. Os valores de chapas, cortes, fita de borda e frete abaixo são <b>estimativos e devem ser confirmados com a loja no WhatsApp antes de efetuar o pagamento</b>.
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="card-title" style="margin-bottom:12px;">📦 1. Dados de Entrega / Retirada</div>
+          <div class="card-title" style="margin-bottom:12px;">1. Dados de Retirada / Entrega e Ferragens</div>
           <div class="field">
             <label>Seu Nome ou Nome da Marcenaria</label>
             <input type="text" id="chkNome" value="${escapeHtml(state.nomeCliente)}" placeholder="Ex: Marcenaria Silva" />
@@ -833,8 +868,8 @@
           <div class="field">
             <label>Como deseja receber seu MDF cortado?</label>
             <select id="chkLogistica">
-              <option value="balcao" ${state.logistica === 'balcao' ? 'selected' : ''}>🏪 Retirar no Balcão da Loja (Embu das Artes — R$ 0,00)</option>
-              <option value="entrega" ${state.logistica === 'entrega' ? 'selected' : ''}>🚚 Entrega pelo Motorista da Loja (+ ${brl(fretePadrao)} — Embu e Região)</option>
+              <option value="balcao" ${state.logistica === 'balcao' ? 'selected' : ''}>Retirar no Balcão da Loja (Embu das Artes — R$ 0,00)</option>
+              <option value="entrega" ${state.logistica === 'entrega' ? 'selected' : ''}>Entrega pelo Motorista da Loja (+ ${brl(fretePadrao)} — Embu e Região)</option>
             </select>
           </div>
           <div class="field" id="wrapEndereco" style="display:${state.logistica === 'entrega' ? 'flex' : 'none'};">
@@ -842,30 +877,35 @@
             <textarea id="chkEndereco" rows="2" placeholder="Rua, número, bairro e cidade...">${escapeHtml(state.enderecoEntrega)}</textarea>
           </div>
 
+          <div class="field" style="margin-top:12px;">
+            <label>Aproveite a mesma viagem — incluir ferragens e insumos no orçamento (opcional)</label>
+            <div class="hardware-grid">${hardwareChecksHtml}</div>
+          </div>
+
           <div class="invoice-box">
-            <div style="font-weight:700;color:var(--accent);margin-bottom:8px;">🧾 Orçamento Estimado (Sujeito à Confirmação)</div>
-            <div class="invoice-row"><span>🪵 MDF (${fin.qtdChapas}× ${escapeHtml(r.material)})</span><b>${brl(fin.valorMdf)}</b></div>
+            <div style="font-weight:700;color:var(--choc-900);margin-bottom:8px;">Orçamento Estimado (Sujeito à Confirmação)</div>
+            <div class="invoice-row"><span>MDF (${fin.qtdChapas}× ${escapeHtml(r.material)})</span><b>${brl(fin.valorMdf)}</b></div>
             <div class="invoice-row"><span>${escapeHtml(fin.labelCorte)}</span><b>${brl(fin.valorCorte)}</b></div>
-            <div class="invoice-row"><span>📏 Fita 0.40mm (${r.fitaMetros.toFixed(1)} m × ${brl(fin.taxaFita)}/m)</span><b>${brl(fin.valorFita)}</b></div>
-            ${fin.valorFrete > 0 ? `<div class="invoice-row"><span>🚚 Frete Motorista</span><b>${brl(fin.valorFrete)}</b></div>` : ''}
+            <div class="invoice-row"><span>Fita 0,40mm (${r.fitaMetros.toFixed(1)} m × ${brl(fin.taxaFita)}/m)</span><b>${brl(fin.valorFita)}</b></div>
+            ${fin.valorFrete > 0 ? `<div class="invoice-row"><span>Frete Motorista</span><b>${brl(fin.valorFrete)}</b></div>` : ''}
             <div class="invoice-total"><span>TOTAL ESTIMADO</span><span>${brl(fin.total)}</span></div>
-            <div style="font-size:0.78rem;color:#fde68a;margin-top:8px;">* Confirme os preços e estoque com o vendedor no WhatsApp antes de pagar.</div>
+            <div class="invoice-note">* Confirme preços, ferragens adicionais e estoque com o vendedor no WhatsApp antes de pagar.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title" style="margin-bottom:4px;">💳 2. Pagamento no PIX (Após Confirmação dos Preços)</div>
-          <div class="card-subtitle" style="margin-bottom:12px;">Titular: <b>${escapeHtml(state.config.pix_titular)}</b> • ${escapeHtml(state.config.pix_cidade)}</div>
+          <div class="card-title" style="margin-bottom:4px;">2. Pagamento no PIX (Após Confirmação dos Preços)</div>
+          <div class="card-subtitle" style="margin-bottom:12px;">Titular: <b>${escapeHtml(state.config.pix_titular)}</b> · ${escapeHtml(state.config.pix_cidade)}</div>
 
-          <div style="font-size:0.84rem;font-weight:600;color:#cbd5e1;">Pix Copia e Cola (Estimado ${brl(fin.total)}):</div>
+          <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">Pix Copia e Cola (Estimado ${brl(fin.total)}):</div>
           <div class="pix-code-box" id="pixCodeDisplay">${escapeHtml(codigoPix)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-            <button class="btn btn-primary btn-sm" id="btnCopyPix">📋 Copiar Código PIX</button>
+            <button class="btn btn-primary btn-sm" id="btnCopyPix">Copiar Código PIX</button>
             <span style="font-size:0.82rem;color:var(--text-muted);">Chave: <b>${escapeHtml(state.config.pix_chave)}</b></span>
           </div>
 
           <details style="margin-bottom:12px;">
-            <summary style="cursor:pointer;color:var(--accent);font-size:0.88rem;font-weight:600;">📱 Mostrar QR Code PIX para ler com outro celular</summary>
+            <summary style="cursor:pointer;color:var(--choc-900);font-size:0.86rem;font-weight:700;">Mostrar QR Code PIX para ler com outro celular</summary>
             <div style="text-align:center;">
               <div class="qr-wrap" id="pixQrTarget"></div>
             </div>
@@ -873,7 +913,7 @@
 
           <label class="checkbox-row">
             <input type="checkbox" id="chkPixPago" ${state.pixPago ? 'checked' : ''} />
-            <span>✅ Já confirmei os preços e realizei o PIX (vou anexar o comprovante)</span>
+            <span>Já confirmei os preços e realizei o PIX (vou anexar o comprovante)</span>
           </label>
         </div>
       </div>
@@ -881,52 +921,49 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">🖼️ 3. Enviar Pedido + Imagem do Guia do Plano de Corte no WhatsApp</div>
-            <div class="card-subtitle">Canal oficial: <b>+55 (11) 95281-1775 — Embu Ferragens</b> • A imagem abaixo contém todas as chapas + roteiro completo da serra.</div>
+            <div class="card-title">3. Enviar Plano de Corte + Guia PNG para Orçamento no WhatsApp</div>
+            <div class="card-subtitle">WhatsApp Principal: <b>(11) 95281-1775 — Embu Ferragens</b> · A imagem abaixo contém todas as chapas e o roteiro completo da serra.</div>
           </div>
-          <span class="status-pill">🆓 Guia Grátis Pronto</span>
+          <span class="status-pill">Guia Grátis Pronto</span>
         </div>
 
         ${
           bloqueado
-            ? `<button class="btn btn-cta" id="btnConfirmarPedido">📲 Confirmar Pedido & Liberar Guia</button>`
+            ? `<button class="btn btn-cta" id="btnConfirmarPedido">Confirmar Pedido e Liberar Guia</button>`
             : `
             <div class="banner-info" style="margin-bottom:14px;">
-              <b>📎 Como a imagem do Guia vai junto no WhatsApp:</b><br>
-              Ao clicar no botão verde abaixo, o site <b>baixa e copia automaticamente a imagem <code>guia_plano_de_corte_embu.png</code></b> e abre o WhatsApp da loja com o texto preenchido. Na conversa do WhatsApp, basta dar <b>Ctrl + V</b> (no PC) ou tocar no clipe <b>📎 → Galeria/Arquivos</b> (no celular) para enviar o guia junto!
+              <b>Como a imagem do Guia vai junto no WhatsApp:</b><br>
+              Ao clicar no botão verde abaixo, o site <b>baixa e copia automaticamente a imagem <code>guia_plano_de_corte_embu.png</code></b> e abre o WhatsApp da loja com toda a lista formatada. Na conversa, basta dar <b>Ctrl + V</b> (no PC) ou anexar pela <b>Galeria/Arquivos</b> (no celular).
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
               <button class="btn btn-whatsapp" id="btnSendWhatsAppWithImage" style="flex:1 1 320px;">
-                📲 ENVIAR NO WHATSAPP + BAIXAR/COPIAR IMAGEM DO GUIA
+                Enviar este Plano de Corte para Orçamento no WhatsApp
               </button>
               <button class="btn btn-primary" id="btnShareNativeMobile" style="display:none;flex:1 1 240px;">
-                📤 Compartilhar Imagem + Texto (Celular)
+                Compartilhar Imagem + Texto (Celular)
               </button>
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-              <button class="btn btn-secondary btn-sm" id="btnCopyGuiaImg">📋 Copiar Imagem do Guia</button>
-              <button class="btn btn-secondary btn-sm" id="btnDlGuiaImg">📥 Baixar Guia Completo (PNG)</button>
+              <button class="btn btn-secondary btn-sm" id="btnCopyGuiaImg">Copiar Imagem do Guia</button>
+              <button class="btn btn-secondary btn-sm" id="btnDlGuiaImg">Baixar Guia Completo (PNG)</button>
               <span id="quickDownloadsCheckout" style="display:inline-flex;gap:8px;flex-wrap:wrap;"></span>
             </div>
 
             <details open>
-              <summary style="cursor:pointer;color:var(--accent);font-size:0.9rem;font-weight:700;margin-bottom:8px;">👁️ Prévia da Imagem do Guia que acompanha o WhatsApp (Chapas + Roteiro da Serra)</summary>
+              <summary style="cursor:pointer;color:var(--choc-900);font-size:0.9rem;font-weight:700;margin-bottom:8px;">Prévia da Imagem do Guia (Chapas + Roteiro da Serra)</summary>
               <canvas class="chapa-canvas" id="canvasGuiaCompleto"></canvas>
             </details>`
         }
       </div>`;
 
-    // Render QR
     window.EmbuPix.renderPixQr(document.getElementById('pixQrTarget'), codigoPix);
 
-    // Render prévia da imagem do Guia Completo (Chapas + Roteiro)
     const guiaCanvas = document.getElementById('canvasGuiaCompleto');
     if (guiaCanvas && !bloqueado) {
       gerarCanvasGuiaAtual(guiaCanvas);
 
-      // Mostra botão de compartilhamento nativo se o aparelho (celular) suportar envio direto de arquivo PNG
       const btnShare = document.getElementById('btnShareNativeMobile');
       if (btnShare && typeof navigator.canShare === 'function') {
         try {
@@ -938,7 +975,6 @@
       }
     }
 
-    // Eventos Checkout
     document.getElementById('chkNome')?.addEventListener('input', (e) => {
       state.nomeCliente = e.target.value;
       if (guiaCanvas && !bloqueado) gerarCanvasGuiaAtual(guiaCanvas);
@@ -953,10 +989,18 @@
     document.getElementById('chkPixPago')?.addEventListener('change', (e) => {
       state.pixPago = e.target.checked;
     });
+    document.querySelectorAll('.chk-hardware-item').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        state.ferragensSelecionadas = Array.from(document.querySelectorAll('.chk-hardware-item:checked')).map(
+          (el) => el.value
+        );
+      });
+    });
+
     document.getElementById('btnCopyPix')?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(state.lastPixCode);
-        toast('📋 Código PIX Copia e Cola copiado!');
+        toast('Código PIX Copia e Cola copiado.');
       } catch (_) {
         toast('Selecione e copie o código PIX acima.', true);
       }
@@ -966,7 +1010,6 @@
       renderCheckoutTab();
     });
 
-    // Botão principal: Baixa + Copia PNG do Guia + Abre WhatsApp oficial da loja
     document.getElementById('btnSendWhatsAppWithImage')?.addEventListener('click', async () => {
       const canvas = guiaCanvas || gerarCanvasGuiaAtual();
       gerarCanvasGuiaAtual(canvas);
@@ -984,17 +1027,23 @@
         valorTotal: finAtual.total,
       });
 
+      track('cut_plan_whatsapp_send', {
+        material: r.material,
+        sheets: r.chapas.length,
+        pieces: r.totalPecas,
+        hardware_count: state.ferragensSelecionadas.length,
+      });
+
       const zapUrl = buildWhatsAppUrl(finAtual);
       window.open(zapUrl, '_blank', 'noopener,noreferrer');
 
       if (copied) {
-        toast('📋 Guia copiado e baixado! No WhatsApp que abriu, dê Ctrl+V para colar a imagem do guia.');
+        toast('Guia copiado e baixado. No WhatsApp que abriu, dê Ctrl+V para colar a imagem do guia.');
       } else {
-        toast('📥 Guia baixado (guia_plano_de_corte_embu.png)! Anexe a imagem na conversa do WhatsApp.');
+        toast('Guia baixado (guia_plano_de_corte_embu.png). Anexe a imagem na conversa do WhatsApp.');
       }
     });
 
-    // Botão nativo de celular: Compartilha arquivo PNG + mensagem juntos direto pro WhatsApp
     document.getElementById('btnShareNativeMobile')?.addEventListener('click', async () => {
       try {
         const canvas = guiaCanvas || gerarCanvasGuiaAtual();
@@ -1002,12 +1051,13 @@
         const blob = await canvasToBlob(canvas);
         const file = new File([blob], 'guia_plano_de_corte_embu.png', { type: 'image/png' });
         const msg = buildWhatsAppMessage(calcularFinanceiro());
+        track('cut_plan_whatsapp_send', { source: 'native_share_mobile' });
         await navigator.share({
           title: 'Guia do Plano de Corte — Embu Ferragens',
           text: msg,
           files: [file],
         });
-        toast('📤 Guia + mensagem compartilhados com sucesso!');
+        toast('Guia e mensagem compartilhados com sucesso.');
       } catch (err) {
         if (err && err.name !== 'AbortError') {
           toast('Não foi possível abrir o compartilhamento nativo. Use o botão verde do WhatsApp.', true);
@@ -1018,7 +1068,7 @@
     document.getElementById('btnCopyGuiaImg')?.addEventListener('click', async () => {
       const canvas = guiaCanvas || gerarCanvasGuiaAtual();
       const ok = await copiarCanvasParaClipboard(canvas);
-      if (ok) toast('📋 Imagem do Guia copiada! Agora dê Ctrl+V no WhatsApp.');
+      if (ok) toast('Imagem do Guia copiada. Dê Ctrl+V no WhatsApp.');
       else toast('Seu navegador bloqueou cópia direta de imagem. Use "Baixar Guia Completo (PNG)".', true);
     });
 
@@ -1027,14 +1077,13 @@
       downloadCanvasPng(canvas, 'guia_plano_de_corte_embu.png');
     });
 
-    // Botões rápidos de download individual por chapa
     if (!bloqueado) {
       const dlWrap = document.getElementById('quickDownloadsCheckout');
       if (dlWrap) {
         r.chapas.forEach((ch, idx) => {
           const btn = document.createElement('button');
           btn.className = 'btn btn-secondary btn-sm';
-          btn.textContent = `📥 Chapa #${idx + 1}`;
+          btn.textContent = `Baixar Chapa #${idx + 1}`;
           btn.addEventListener('click', () => {
             const tmp = document.createElement('canvas');
             window.EmbuSolver.renderChapaCanvas(tmp, ch, {
@@ -1088,27 +1137,38 @@
       })
       .join('\n');
 
+    const blocoFerragens =
+      state.ferragensSelecionadas.length > 0
+        ? `\n\n*FERRAGENS E INSUMOS PARA INCLUIR NO ORÇAMENTO:*\n${state.ferragensSelecionadas
+            .map((item) => `• ${item}`)
+            .join('\n')}`
+        : '';
+
     const statusPix = state.pixPago
-      ? '✅ *COMPROVANTE PIX:* Pago via Pix e anexado nesta conversa!'
-      : '⏳ *CONFIRMAÇÃO DE PREÇOS:* Aguardando confirmação dos valores finais pela loja para pagamento.';
+      ? '*COMPROVANTE PIX:* Pago via Pix e anexado nesta conversa.'
+      : '*CONFIRMAÇÃO DE PREÇOS:* Aguardando confirmação dos valores finais pela loja para pagamento.';
+
+    const attrTag =
+      typeof window.embuGetAttributionTag === 'function' ? window.embuGetAttributionTag() : '[COD: SITE-EMBU]';
 
     return (
-      `🪚 *NOVO PEDIDO DE CORTE — EMBU FERRAGENS*\n\n` +
-      `👤 *Cliente / Marcenaria:* ${clienteTxt}\n` +
-      `🪵 *Material:* ${r.material} (${fin.qtdChapas} chapa(s))\n` +
-      `🧩 *Total de Peças:* ${r.totalPecas} peças cortadas (${r.aprovGlobal.toFixed(1)}% aproveitamento)\n` +
-      `🚚 *Logística:* ${logisticaTxt}\n\n` +
-      `📐 *MEDIDAS DAS PEÇAS:*\n${linhasPecas}\n\n` +
-      `🪚 *ORDEM DE CORTE (${state.config.seccionadora_modelo.toUpperCase()}):*${linhasCortes}\n\n` +
-      `💰 *VALORES ESTIMADOS (SUJEITOS À CONFIRMAÇÃO):*\n` +
+      `*NOVO PEDIDO DE CORTE — EMBU FERRAGENS ${attrTag}*\n\n` +
+      `*Cliente / Marcenaria:* ${clienteTxt}\n` +
+      `*Material:* ${r.material} (${fin.qtdChapas} chapa(s))\n` +
+      `*Total de Peças:* ${r.totalPecas} peças cortadas (${r.aprovGlobal.toFixed(1)}% aproveitamento)\n` +
+      `*Logística:* ${logisticaTxt}\n\n` +
+      `*MEDIDAS DAS PEÇAS:*\n${linhasPecas}` +
+      `${blocoFerragens}\n\n` +
+      `*ORDEM DE CORTE (${state.config.seccionadora_modelo.toUpperCase()}):*${linhasCortes}\n\n` +
+      `*VALORES ESTIMADOS (SUJEITOS À CONFIRMAÇÃO):*\n` +
       `• MDF (${fin.qtdChapas}x ${r.material}): ${brl(fin.valorMdf)}\n` +
       `${fin.zapCorte}\n` +
       `• Fita de Borda 0.40mm (${r.fitaMetros.toFixed(1)} m): ${brl(fin.valorFita)}\n` +
       `• Frete: ${brl(fin.valorFrete)}\n` +
       `*TOTAL ESTIMADO: ${brl(fin.total)}*\n` +
-      `⚠️ _Os preços devem ser confirmados no atendimento da loja antes do pagamento._\n\n` +
+      `_Os preços devem ser confirmados no atendimento da loja antes do pagamento._\n\n` +
       `${statusPix}\n\n` +
-      `🖼️ *GUIA DO PLANO DE CORTE:* Segue em anexo a imagem com o desenho das chapas e o roteiro de corte para a serra!`
+      `*GUIA DO PLANO DE CORTE:* Segue em anexo a imagem com o desenho das chapas e o roteiro de corte para a serra.`
     );
   }
 
@@ -1152,7 +1212,7 @@
   function aplicarExtracaoIa(data) {
     const materiais = data.materiais || [];
     if (!materiais.length) {
-      toast('Nenhuma peça identificada pela IA.', true);
+      toast('Nenhuma peça identificada pela leitura automática.', true);
       return;
     }
     const novas = [];
@@ -1177,7 +1237,7 @@
     if (novas.length > 0) {
       state.pieces = novas;
       renderPiecesTable();
-      toast(`✨ ${novas.length} modelos de peças extraídos com sucesso!`);
+      toast(`${novas.length} modelos de peças extraídos com sucesso.`);
     }
   }
 
@@ -1204,12 +1264,12 @@
           <label>Senha do Administrador da Loja</label>
           <input type="password" id="adminPassInput" placeholder="Digite a senha do painel..." />
         </div>
-        <button class="btn btn-primary" id="btnAdminLogin">🔓 Entrar no Painel Admin</button>`;
+        <button class="btn btn-primary" id="btnAdminLogin">Entrar no Painel Admin</button>`;
       document.getElementById('btnAdminLogin').addEventListener('click', () => {
         const val = document.getElementById('adminPassInput').value.trim();
         if (val === state.config.admin_senha_hash) {
           state.isAdmin = true;
-          toast('🔓 Acesso Administrador liberado!');
+          toast('Acesso Administrador liberado.');
           renderAdminBody();
           if (state.activeTab === 'mapa') renderMapaTab();
           if (state.activeTab === 'roteiro') renderRoteiroTab();
@@ -1225,8 +1285,8 @@
     const logs = getLogs();
     body.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <span class="status-pill">🔓 Modo Admin Ativo (Mapas sempre liberados)</span>
-        <button class="btn btn-danger btn-sm" id="btnAdminLogout">🚪 Sair</button>
+        <span class="status-pill">Modo Admin Ativo (Mapas sempre liberados)</span>
+        <button class="btn btn-danger btn-sm" id="btnAdminLogout">Sair</button>
       </div>
 
       <div class="grid-3">
@@ -1255,16 +1315,16 @@
 
       <label class="checkbox-row" style="margin-bottom:14px;">
         <input type="checkbox" id="admProteger" ${c.proteger_motor_antes_whatsapp ? 'checked' : ''} />
-        <span>🔒 Bloquear mapas de corte até o cliente confirmar envio no WhatsApp</span>
+        <span>Bloquear mapas de corte até o cliente confirmar envio no WhatsApp</span>
       </label>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
-        <button class="btn btn-primary" id="btnAdminSave">💾 Salvar Configurações</button>
-        <button class="btn btn-secondary" id="btnAdminReset">↺ Restaurar Padrão da Loja</button>
+        <button class="btn btn-primary" id="btnAdminSave">Salvar Configurações</button>
+        <button class="btn btn-secondary" id="btnAdminReset">Restaurar Padrão da Loja</button>
       </div>
 
       <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <div class="card-title" style="margin-bottom:8px;">📊 Últimas Simulações e Pedidos (${logs.length})</div>
+        <div class="card-title" style="margin-bottom:8px;">Últimas Simulações e Pedidos (${logs.length})</div>
         <div class="table-wrap" style="max-height:200px;overflow-y:auto;">
           <table class="pieces-table">
             <thead><tr><th>Data</th><th>Evento</th><th>Cliente</th><th>Chapas</th><th>Total</th></tr></thead>
@@ -1305,7 +1365,7 @@
       saveConfig();
       populateMaterials();
       renderResultBanner();
-      toast('💾 Configurações salvas!');
+      toast('Configurações salvas.');
       closeAdminModal();
     });
 
@@ -1314,7 +1374,7 @@
       saveConfig();
       populateMaterials();
       renderAdminBody();
-      toast('↺ Valores padrão da Embu Ferragens restaurados.');
+      toast('Valores padrão da Embu Ferragens restaurados.');
     });
   }
 
@@ -1327,17 +1387,14 @@
     renderPiecesTable();
     switchInputMode('manual');
 
-    // Abas
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Modos de entrada
     document.querySelectorAll('.mode-pill').forEach((btn) => {
       btn.addEventListener('click', () => switchInputMode(btn.dataset.mode));
     });
 
-    // Sidebar técnica
     document.getElementById('presetChapa')?.addEventListener('change', (e) => {
       const val = e.target.value;
       const customWrap = document.getElementById('customChapaWrap');
@@ -1360,12 +1417,10 @@
     document.getElementById('inputRetalho')?.addEventListener('change', (e) => (state.retalhoMin = Number(e.target.value) || 150));
     document.getElementById('chkRotacao')?.addEventListener('change', (e) => (state.allowRotation = e.target.checked));
 
-    // Material
     document.getElementById('selectMaterial')?.addEventListener('change', (e) => {
       state.material = e.target.value;
     });
 
-    // Cadastro rápido de peça
     document.getElementById('btnAddPiece')?.addEventListener('click', () => {
       const nome = document.getElementById('qaNome').value.trim() || `Peça ${state.pieces.length + 1}`;
       const comp = Math.round(Number(document.getElementById('qaComp').value));
@@ -1380,10 +1435,9 @@
       state.pieces.push({ id: `P${state.pieces.length + 1}`, nome, comprimento_mm: comp, largura_mm: larg, quantidade: qtd, fita });
       document.getElementById('qaNome').value = '';
       renderPiecesTable();
-      toast(`➕ "${nome}" (${comp}×${larg}mm) adicionada!`);
+      toast(`"${nome}" (${comp}×${larg} mm) adicionada à lista.`);
     });
 
-    // Edição inline e remoção na tabela
     document.getElementById('piecesTbody')?.addEventListener('input', (e) => {
       const idx = e.target.dataset.idx;
       const field = e.target.dataset.field;
@@ -1423,10 +1477,9 @@
     document.getElementById('btnCarregarExemplo')?.addEventListener('click', () => {
       state.pieces = DEFAULT_PIECES.map((p) => ({ ...p }));
       renderPiecesTable();
-      toast('Exemplo de armário carregado!');
+      toast('Exemplo de armário carregado.');
     });
 
-    // Parser local de texto (WhatsApp)
     document.getElementById('btnParseTextoLocal')?.addEventListener('click', () => {
       const txt = document.getElementById('txtWhatsApp').value.trim();
       if (!txt) {
@@ -1435,15 +1488,14 @@
       }
       const extraidas = window.EmbuSolver.parseTextoLocal(txt);
       if (!extraidas.length) {
-        toast('Não encontrei medidas no padrão AxB (ex: 2- 185x50). Tente usar a IA.', true);
+        toast('Não encontrei medidas no padrão AxB (ex: 2- 185x50). Tente usar a leitura inteligente.', true);
         return;
       }
       state.pieces = extraidas;
       renderPiecesTable();
-      toast(`⚡ ${extraidas.length} modelos lidos instantaneamente!`);
+      toast(`${extraidas.length} modelos lidos instantaneamente.`);
     });
 
-    // Extração Texto via IA (/api/gemini)
     document.getElementById('btnParseTextoIa')?.addEventListener('click', async (e) => {
       const txt = document.getElementById('txtWhatsApp').value.trim();
       if (!txt) {
@@ -1452,27 +1504,25 @@
       }
       const btn = e.currentTarget;
       btn.disabled = true;
-      btn.textContent = '⏳ Analisando com Gemini IA...';
+      btn.textContent = 'Analisando texto...';
       try {
         const res = await chamarGeminiEdge({ mode: 'extract', texto: txt });
         aplicarExtracaoIa(res);
       } catch (err) {
-        // Fallback automático pro parser local se a chave não estiver configurada
         const local = window.EmbuSolver.parseTextoLocal(txt);
         if (local.length > 0) {
           state.pieces = local;
           renderPiecesTable();
-          toast(`⚡ Lido pelo motor local (${local.length} peças). Para IA avançada, configure GEMINI_API_KEY no Cloudflare.`);
+          toast(`Lido pelo modo rápido (${local.length} peças).`);
         } else {
-          toast(`Erro na IA: ${err.message}`, true);
+          toast(`Não foi possível ler automaticamente: ${err.message}`, true);
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ Ler com Inteligência Artificial';
+        btn.textContent = 'Ler com Inteligência Artificial';
       }
     });
 
-    // Extração Foto via IA
     document.getElementById('btnParseFotoIa')?.addEventListener('click', async (e) => {
       const input = document.getElementById('inputFotoLista');
       const file = input?.files?.[0];
@@ -1482,7 +1532,7 @@
       }
       const btn = e.currentTarget;
       btn.disabled = true;
-      btn.textContent = '⏳ Lendo foto com Gemini IA...';
+      btn.textContent = 'Lendo foto...';
       try {
         const img = await fileToBase64(file);
         const res = await chamarGeminiEdge({ mode: 'extract', imageBase64: img.base64, mimeType: img.mimeType });
@@ -1491,11 +1541,10 @@
         toast(`Erro ao ler foto: ${err.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ Ler Foto com Inteligência Artificial';
+        btn.textContent = 'Ler Foto da Lista';
       }
     });
 
-    // Análise Foto de Móvel via IA
     document.getElementById('btnAnalisarMovelIa')?.addEventListener('click', async (e) => {
       const input = document.getElementById('inputFotoMovel');
       const file = input?.files?.[0];
@@ -1505,7 +1554,7 @@
       }
       const btn = e.currentTarget;
       btn.disabled = true;
-      btn.textContent = '⏳ Identificando móvel...';
+      btn.textContent = 'Identificando móvel...';
       try {
         const img = await fileToBase64(file);
         const diag = await chamarGeminiEdge({ mode: 'furniture', imageBase64: img.base64, mimeType: img.mimeType });
@@ -1515,17 +1564,16 @@
         if (diag.altura_rodape_sugerida_mm !== undefined) document.getElementById('movRodape').value = diag.altura_rodape_sugerida_mm;
         const infoEl = document.getElementById('movelDiagnostico');
         infoEl.style.display = 'block';
-        infoEl.innerHTML = `<b>🤖 IA identificou:</b> ${escapeHtml(diag.tipo_movel || 'Móvel')} — ${escapeHtml(diag.descricao_visual || '')}. Revise as medidas abaixo e clique em <b>Explodir Peças</b>!`;
-        toast('🔍 Estrutura do móvel detectada!');
+        infoEl.innerHTML = `<b>Móvel identificado:</b> ${escapeHtml(diag.tipo_movel || 'Móvel')} — ${escapeHtml(diag.descricao_visual || '')}. Revise as medidas abaixo e clique em <b>Gerar Lista de Peças do Móvel</b>.`;
+        toast('Estrutura do móvel detectada.');
       } catch (err) {
         toast(`Erro na análise da foto: ${err.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '🔍 Analisar Foto do Móvel com IA';
+        btn.textContent = 'Analisar Foto do Móvel';
       }
     });
 
-    // Explosão paramétrica do móvel
     document.getElementById('btnExplodirMovel')?.addEventListener('click', () => {
       const pecas = window.EmbuSolver.explodirMovelParametrico({
         larguraTotalMm: Number(document.getElementById('movLargura').value) || 1200,
@@ -1540,13 +1588,11 @@
       });
       state.pieces = pecas;
       renderPiecesTable();
-      toast(`📐 Móvel explodido em ${pecas.length} conjuntos de peças com folgas reais!`);
+      toast(`Lista gerada com ${pecas.length} conjuntos de peças e folgas reais de montagem.`);
     });
 
-    // Botão principal Otimizar
     document.getElementById('btnOtimizar')?.addEventListener('click', executarOtimizacao);
 
-    // Admin Modal
     document.getElementById('btnOpenAdmin')?.addEventListener('click', openAdminModal);
     document.getElementById('btnCloseAdmin')?.addEventListener('click', closeAdminModal);
     document.getElementById('adminModal')?.addEventListener('click', (e) => {
@@ -1602,7 +1648,6 @@
       downloadCanvasPng(tmp, 'guia_plano_de_corte_embu.png');
     });
 
-    // Swipe horizontal no celular para passar de página quando zoom = 100%
     const fsStage = document.getElementById('fsStage');
     fsStage?.addEventListener(
       'touchstart',
@@ -1633,7 +1678,6 @@
       { passive: true }
     );
 
-    // Atalhos de teclado na tela cheia (←, →, Esc)
     document.addEventListener('keydown', (e) => {
       if (!fsState.open) return;
       if (e.key === 'Escape') closeFullscreenViewer();
