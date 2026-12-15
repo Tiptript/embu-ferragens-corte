@@ -343,6 +343,38 @@
     </main>
   </div>
 
+  <!-- VISUALIZADOR TELA CHEIA COM PAGINAÇÃO (MOBILE-FIRST) -->
+  <div class="fs-viewer" id="fullscreenViewer" aria-hidden="true">
+    <div class="fs-topbar">
+      <div>
+        <div class="fs-title" id="fsTitle">Chapa #1 de 1</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);" id="fsSubtitle">Deslize para o lado ou use os botões abaixo para passar de chapa</div>
+      </div>
+      <div class="fs-controls">
+        <button class="btn btn-secondary btn-sm" id="fsZoomOut" title="Diminuir zoom">🔍−</button>
+        <button class="btn btn-secondary btn-sm" id="fsZoomFit" title="Ajustar à tela">Ajustar</button>
+        <button class="btn btn-secondary btn-sm" id="fsZoomIn" title="Aumentar zoom">🔍+</button>
+        <button class="btn btn-secondary btn-sm" id="fsToggleGuide">🪚 Ocultar Roteiro</button>
+        <button class="btn btn-primary btn-sm" id="fsDlSheet">📥 Baixar Chapa</button>
+        <button class="btn btn-secondary btn-sm" id="fsDlAll">📥 Guia Completo</button>
+        <button class="btn btn-danger btn-sm" id="fsClose">✕ Fechar</button>
+      </div>
+    </div>
+
+    <div class="fs-stage" id="fsStage">
+      <div class="fs-canvas-wrap" id="fsCanvasWrap">
+        <canvas class="fs-canvas" id="fsCanvas"></canvas>
+      </div>
+      <div class="fs-guide-panel" id="fsGuidePanel"></div>
+    </div>
+
+    <div class="fs-bottombar">
+      <button class="btn btn-secondary" id="fsPrev">◀ Chapa Anterior</button>
+      <div class="fs-page-dots" id="fsPageDots"></div>
+      <button class="btn btn-primary" id="fsNext">Próxima Chapa ▶</button>
+    </div>
+  </div>
+
   <!-- MODAL PAINEL ADMIN -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-dialog">

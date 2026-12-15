@@ -573,7 +573,208 @@ table.pieces-table select {
   border: 1px solid var(--border-strong);
   display: block;
   margin: 12px 0;
+  background: #f8fafc;
+  cursor: zoom-in;
+}
+
+/* Rainbow Legend Bar (Vermelho -> Violeta) */
+.rainbow-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #0d1424;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+}
+
+.rainbow-bar {
+  height: 12px;
+  min-width: 180px;
+  flex: 1 1 200px;
+  max-width: 340px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dc2626 0%, #ea580c 17%, #ca8a04 33%, #16a34a 50%, #0891b2 67%, #2563eb 83%, #7c3aed 100%);
+}
+
+/* Mapa + Roteiro integrados no card da chapa */
+.mapa-roteiro-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(290px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.roteiro-inline-box {
+  background: #0d1424;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.roteiro-group-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 10px 0 8px 0;
+  color: #cbd5e1;
+}
+
+.roteiro-group-label:first-child {
+  margin-top: 0;
+}
+
+.cut-badge-rainbow {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.cut-stage-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* Fullscreen Mobile-First Lightbox / Pager */
+.fs-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #070b14;
+  display: none;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+}
+
+.fs-viewer.open {
+  display: flex;
+}
+
+.fs-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.fs-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.fs-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fs-stage {
+  flex: 1 1 auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   background: #0b1120;
+}
+
+.fs-canvas-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+}
+
+.fs-canvas {
+  display: block;
+  border-radius: 8px;
+  background: #f8fafc;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  max-width: 100%;
+  height: auto;
+  transform-origin: top left;
+}
+
+.fs-guide-panel {
+  width: 100%;
+  max-width: 1100px;
+  background: #111827;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.fs-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0f172a;
+  border-top: 1px solid var(--border);
+}
+
+.fs-page-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fs-page-dot {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fs-page-dot.active {
+  background: #2563eb;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+@media (max-width: 1120px) {
+  .mapa-roteiro-split {
+    grid-template-columns: 1fr;
+  }
+  .roteiro-inline-box {
+    max-height: none;
+  }
 }
 
 /* Invoice & PIX */

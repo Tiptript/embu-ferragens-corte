@@ -434,7 +434,57 @@
   }
 
   /**
-   * Desenha o mapa oficial da chapa em um elemento <canvas> de alta resolução (pronto para download PNG).
+   * Paleta Arco-Íris de alta legibilidade (Vermelho -> Laranja -> Ouro -> Verde -> Ciano -> Azul -> Violeta)
+   * para guiar visualmente a ordem sequencial de cortes (1º corte até o último).
+   */
+  const RAINBOW_STOPS = [
+    [220, 38, 38],   // 0.00 Vermelho
+    [234, 88, 12],   // 0.16 Laranja
+    [202, 138, 4],   // 0.33 Amarelo-Ouro (alto contraste)
+    [22, 163, 74],   // 0.50 Verde Esmeralda
+    [8, 145, 178],   // 0.67 Ciano / Turquesa
+    [37, 99, 235],   // 0.83 Azul Royal
+    [124, 58, 237],  // 1.00 Violeta
+  ];
+
+  function getRainbowCutColor(ordem, totalCortes) {
+    const t = totalCortes <= 1 ? 0 : Math.max(0, Math.min(1, (ordem - 1) / (totalCortes - 1)));
+    const scaled = t * (RAINBOW_STOPS.length - 1);
+    const idx = Math.min(RAINBOW_STOPS.length - 2, Math.floor(scaled));
+    const frac = scaled - idx;
+    const c1 = RAINBOW_STOPS[idx];
+    const c2 = RAINBOW_STOPS[idx + 1];
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * frac);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * frac);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * frac);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  /**
+   * Calcula dinamicamente o maior tamanho de fonte que cabe confortavelmente dentro de maxW.
+   */
+  function fitFontSize(ctx, text, maxW, maxH, weight, minPx, maxPx) {
+    let size = Math.min(maxPx, Math.max(minPx, Math.floor(maxH)));
+    while (size > minPx) {
+      ctx.font = `${weight} ${size}px Inter, Segoe UI, system-ui, sans-serif`;
+      if (ctx.measureText(text).width <= maxW) break;
+      size -= 1;
+    }
+    return size;
+  }
+
+  function truncateToWidth(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let out = text;
+    while (out.length > 2 && ctx.measureText(out + '…').width > maxW) {
+      out = out.slice(0, -1);
+    }
+    return out + '…';
+  }
+
+  /**
+   * Desenha o mapa oficial da chapa em alta resolução (CAD claro de alto contraste,
+   * tipografia proporcional legível no celular e cortes numerados em arco-íris do vermelho ao violeta).
    */
   function renderChapaCanvas(canvas, chapa, opts) {
     const {
@@ -449,11 +499,11 @@
       cortes = [],
     } = opts;
 
-    const scale = 0.48; // 2750 * 0.48 = 1320px largura útil -> super nítido!
-    const padL = 70;
-    const padR = 50;
-    const padT = 92;
-    const padB = 72;
+    const scale = 0.56; // 2750 * 0.56 = 1540px largura útil -> excelente nitidez no celular e zoom
+    const padL = 122;
+    const padR = 148;
+    const padT = 140;
+    const padB = 142;
 
     const drawW = Math.round(chapaW * scale);
     const drawH = Math.round(chapaH * scale);
@@ -464,56 +514,62 @@
     canvas.height = totalH;
     const ctx = canvas.getContext('2d');
 
-    // Fundo escuro profissional
-    ctx.fillStyle = '#0b1120';
+    // Fundo claro limpo (alto contraste para leitura no celular sob luz da marcenaria e impressão)
+    ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, totalW, totalH);
 
-    // Cabeçalho técnico
+    // Faixa superior institucional
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, totalW, 108);
+
     const areaPecas = chapa.pecas.reduce((acc, p) => acc + p.w * p.h, 0);
     const aprovPct = ((areaPecas / (chapaW * chapaH)) * 100).toFixed(1);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 22px Inter, Segoe UI, system-ui, sans-serif';
-    ctx.fillText(`EMBU FERRAGENS • CHAPA #${chapaIdx}/${totalChapas} — ${materialNome}`, padL, 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`CHAPA #${chapaIdx} DE ${totalChapas}  •  ${materialNome}`, 38, 48);
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 15px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 21px Inter, Segoe UI, system-ui, sans-serif';
     ctx.fillText(
-      `Chapa: ${chapaW} × ${chapaH} mm  |  Refilo: ${refilo} mm  |  Serra (Kerf): ${kerf} mm  |  Aproveitamento: ${aprovPct}%  |  Cortes: ${cortes.length}`,
-      padL,
-      62
+      `Embu Ferragens  |  ${chapaW} × ${chapaH} mm  |  Serra ${kerf} mm  |  Refilo ${refilo} mm  |  ${cortes.length} cortes`,
+      38,
+      86
     );
 
-    // Badge aproveitamento à direita
-    ctx.fillStyle = '#064e3b';
-    roundRect(ctx, totalW - padR - 180, 18, 180, 44, 10);
+    // Badge de aproveitamento bem visível à direita
+    const badgeW = 240;
+    const badgeH = 62;
+    ctx.fillStyle = '#059669';
+    roundRect(ctx, totalW - badgeW - 36, 22, badgeW, badgeH, 12);
     ctx.fill();
-    ctx.strokeStyle = '#10b981';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#6ee7b7';
-    ctx.font = '700 18px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 28px Inter, Segoe UI, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`✓ ${aprovPct}% útil`, totalW - padR - 90, 46);
-    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`✓ ${aprovPct}% útil`, totalW - badgeW / 2 - 36, 53);
 
     // Corpo da chapa nominal
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(padL, padT, drawW, drawH);
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3.5;
     ctx.strokeRect(padL, padT, drawW, drawH);
 
-    // Área útil (descontando refilo)
+    // Área útil interna (descontando refilo)
     const rx = padL + refilo * scale;
     const ry = padT + refilo * scale;
     const rw = (chapaW - 2 * refilo) * scale;
     const rh = (chapaH - 2 * refilo) * scale;
 
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(rx, ry, rw, rh);
     ctx.save();
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.8;
     ctx.strokeRect(rx, ry, rw, rh);
     ctx.restore();
 
@@ -529,40 +585,42 @@
       const sw = s.w * scale;
       const sh = s.h * scale;
 
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.11)';
+      ctx.fillStyle = '#ecfdf5';
       ctx.fillRect(sx, sy, sw, sh);
       ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.setLineDash([10, 6]);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
       ctx.restore();
 
-      if (sw > 85 && sh > 34) {
-        ctx.fillStyle = '#6ee7b7';
-        ctx.font = '600 13px Inter, Segoe UI, system-ui, sans-serif';
+      if (sw >= 95 && sh >= 42) {
+        const sobraTxt = `SOBRA ${s.w}×${s.h}`;
+        const fSize = fitFontSize(ctx, sobraTxt, sw - 20, sh * 0.34, '700', 14, 34);
+        ctx.fillStyle = '#047857';
+        ctx.font = `700 ${fSize}px Inter, Segoe UI, system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`SOBRA ${s.w}×${s.h}`, sx + sw / 2, sy + sh / 2);
+        ctx.fillText(sobraTxt, sx + sw / 2, sy + sh / 2);
       }
     }
 
-    // Paleta de cores distinta por modelo de peça
+    // Paleta pastel de alto contraste para as peças (texto escuro nítido + arco-íris dos cortes destacando por cima)
     const palette = [
-      { bg: '#0284c7', border: '#38bdf8', text: '#ffffff' },
-      { bg: '#0d9488', border: '#2dd4bf', text: '#ffffff' },
-      { bg: '#2563eb', border: '#60a5fa', text: '#ffffff' },
-      { bg: '#7c3aed', border: '#a78bfa', text: '#ffffff' },
-      { bg: '#d97706', border: '#fbbf24', text: '#0f172a' },
-      { bg: '#db2777', border: '#f472b6', text: '#ffffff' },
-      { bg: '#059669', border: '#34d399', text: '#ffffff' },
-      { bg: '#ea580c', border: '#fb923c', text: '#ffffff' },
+      { bg: '#dbeafe', border: '#2563eb', text: '#0f172a', sub: '#1e3a8a' },
+      { bg: '#fef3c7', border: '#d97706', text: '#0f172a', sub: '#78350f' },
+      { bg: '#dcfce7', border: '#16a34a', text: '#0f172a', sub: '#14532d' },
+      { bg: '#ede9fe', border: '#7c3aed', text: '#0f172a', sub: '#4c1d95' },
+      { bg: '#fce7f3', border: '#db2777', text: '#0f172a', sub: '#831843' },
+      { bg: '#ffedd5', border: '#ea580c', text: '#0f172a', sub: '#7c2d12' },
+      { bg: '#cffafe', border: '#0891b2', text: '#0f172a', sub: '#164e63' },
+      { bg: '#f1f5f9', border: '#475569', text: '#0f172a', sub: '#334155' },
     ];
     const colorMap = new Map();
     let colorIdx = 0;
 
     for (const p of chapa.pecas) {
-      const baseKey = `${p.id || p.nome}_${Math.min(p.w, p.h)}x${Math.max(p.w, p.h)}`;
+      const baseKey = `${p.nome}_${Math.min(p.w, p.h)}x${Math.max(p.w, p.h)}`;
       if (!colorMap.has(baseKey)) {
         colorMap.set(baseKey, palette[colorIdx % palette.length]);
         colorIdx++;
@@ -578,88 +636,195 @@
       ctx.fillRect(px, py, pw, ph);
 
       ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px + 1, py + 1, Math.max(0, pw - 2), Math.max(0, ph - 2));
+      ctx.lineWidth = 2.6;
+      ctx.strokeRect(px + 1.3, py + 1.3, Math.max(0, pw - 2.6), Math.max(0, ph - 2.6));
 
-      // Rótulo da peça
-      ctx.fillStyle = pal.text;
+      // Indicador visual de fita de borda nas arestas da peça
+      if (p.fita && p.fita !== 'Sem fita') {
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4.5;
+        ctx.setLineDash([7, 4]);
+        const inset = 6;
+        if (p.fita === '1 Comprimento' || p.fita === '2 Comprimentos' || p.fita === '4 Lados') {
+          ctx.beginPath();
+          ctx.moveTo(px + inset, py + inset);
+          ctx.lineTo(px + pw - inset, py + inset);
+          ctx.stroke();
+        }
+        if (p.fita === '2 Comprimentos' || p.fita === '4 Lados') {
+          ctx.beginPath();
+          ctx.moveTo(px + inset, py + ph - inset);
+          ctx.lineTo(px + pw - inset, py + ph - inset);
+          ctx.stroke();
+        }
+        if (p.fita === '4 Lados') {
+          ctx.beginPath();
+          ctx.moveTo(px + inset, py + inset);
+          ctx.lineTo(px + inset, py + ph - inset);
+          ctx.moveTo(px + pw - inset, py + inset);
+          ctx.lineTo(px + pw - inset, py + ph - inset);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Tipografia dinâmica proporcional ao espaço interno da peça
+      const rotateText = ph > pw * 1.35 && pw < 165;
+      const boxW = Math.max(16, (rotateText ? ph : pw) - 24);
+      const boxH = Math.max(16, (rotateText ? pw : ph) - 18);
+
+      const dimTxt = `${p.w} × ${p.h}${p.rotated ? ' ↻' : ''}`;
+      const fitaTag =
+        p.fita === '4 Lados' ? ' • 4L' : p.fita === '2 Comprimentos' ? ' • 2C' : p.fita === '1 Comprimento' ? ' • 1C' : '';
+      const nameRaw = `${p.nome}${fitaTag}`;
+
+      ctx.save();
+      ctx.translate(px + pw / 2, py + ph / 2);
+      if (rotateText) ctx.rotate(-Math.PI / 2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const dimTxt = `${p.w}×${p.h}${p.rotated ? ' ↻' : ''}`;
-      const labelTxt = p.nome.length > 18 ? p.nome.slice(0, 17) + '…' : p.nome;
+      const dimSize = fitFontSize(ctx, dimTxt, boxW * 0.92, boxH * 0.42, '800', 13, 52);
+      const canShowTwoLines = boxH >= dimSize * 2.15 && boxW >= 78;
 
-      if (pw >= 72 && ph >= 42) {
-        ctx.font = '700 13px Inter, Segoe UI, system-ui, sans-serif';
-        ctx.fillText(labelTxt, px + pw / 2, py + ph / 2 - 9);
-        ctx.font = '600 12px Inter, Segoe UI, system-ui, sans-serif';
-        ctx.fillText(dimTxt, px + pw / 2, py + ph / 2 + 10);
-      } else if (pw >= 48 && ph >= 22) {
-        ctx.font = '700 11px Inter, Segoe UI, system-ui, sans-serif';
-        ctx.fillText(dimTxt, px + pw / 2, py + ph / 2);
+      if (canShowTwoLines) {
+        const nameMax = Math.max(13, Math.min(30, Math.round(dimSize * 0.66)));
+        ctx.font = `700 ${nameMax}px Inter, Segoe UI, system-ui, sans-serif`;
+        const nameTxt = truncateToWidth(ctx, nameRaw, boxW * 0.92);
+
+        const gap = Math.max(6, Math.round(dimSize * 0.22));
+        ctx.fillStyle = pal.sub;
+        ctx.fillText(nameTxt, 0, -(dimSize * 0.48 + gap * 0.35));
+
+        ctx.fillStyle = pal.text;
+        ctx.font = `800 ${dimSize}px Inter, Segoe UI, system-ui, sans-serif`;
+        ctx.fillText(dimTxt, 0, nameMax * 0.52 + gap * 0.35);
+      } else if (boxH >= 18 && boxW >= 42) {
+        ctx.fillStyle = pal.text;
+        ctx.font = `800 ${dimSize}px Inter, Segoe UI, system-ui, sans-serif`;
+        ctx.fillText(truncateToWidth(ctx, dimTxt, boxW * 0.95), 0, 0);
       }
+      ctx.restore();
     }
 
-    // Linhas de corte numeradas (Estágio 1 vermelho/laranja, Estágio 2 amarelo)
+    // Linhas de corte numeradas em ARCO-ÍRIS (1º = Vermelho → Último = Violeta)
+    const totalCortes = cortes.length;
     for (const c of cortes) {
+      const color = getRainbowCutColor(c.ordem, totalCortes);
       const x1 = padL + c.x1 * scale;
       const y1 = padT + c.y1 * scale;
       const x2 = padL + c.x2 * scale;
       const y2 = padT + c.y2 * scale;
 
       ctx.save();
-      ctx.strokeStyle = c.estagio === 1 ? '#f43f5e' : '#facc15';
-      ctx.lineWidth = c.estagio === 1 ? 2.4 : 1.7;
-      ctx.setLineDash(c.estagio === 1 ? [8, 4] : [4, 3]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = c.estagio === 1 ? 8.5 : 6.5;
+      if (c.estagio === 2) ctx.setLineDash([12, 7]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = c.estagio === 1 ? 5.2 : 3.8;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
       ctx.restore();
 
-      // Bolinha do número do corte
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2;
-      ctx.beginPath();
-      ctx.arc(mx, my, 10, 0, Math.PI * 2);
-      ctx.fillStyle = c.estagio === 1 ? '#e11d48' : '#ca8a04';
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 10px Inter, Segoe UI, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(c.ordem), mx, my + 0.5);
+      if (c.estagio === 1) {
+        // Estágio 1 (horizontal de ponta a ponta): badges grandes nas margens esquerda e direita (zero colisão com peças!)
+        drawCutBadge(ctx, padL - 28, y1, c.ordem, color, 22, true);
+        drawCutBadge(ctx, padL + drawW + 30, y1, c.ordem, color, 22, true);
+
+        // Cota Y externa na margem direita, ao lado do badge sem sobrepor
+        ctx.fillStyle = color;
+        ctx.font = '800 18px Inter, Segoe UI, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Y=${c.y1}`, padL + drawW + 60, y1);
+      } else {
+        // Estágio 2 (destopo vertical na faixa): badge posicionado perto do topo da faixa para nunca cobrir o centro das peças
+        const stripHpx = Math.abs(y2 - y1);
+        const badgeY = Math.min(y1, y2) + Math.min(34, Math.max(20, stripHpx * 0.22));
+        drawCutBadge(ctx, x1, badgeY, c.ordem, color, 20, false);
+      }
     }
 
-    // Cotas externas (comprimento e largura)
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 14px Inter, Segoe UI, system-ui, sans-serif';
+    // Cotas externas bem grandes e legíveis (fora da chapa)
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 26px Inter, Segoe UI, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`◀ Comprimento: ${chapaW} mm (1º corte longitudinal na Tecmatic FIT 2.9) ▶`, padL + drawW / 2, padT + drawH + 34);
+    ctx.fillText(`◀  COMPRIMENTO: ${chapaW} mm (1º corte longitudinal na Tecmatic FIT 2.9)  ▶`, padL + drawW / 2, padT + drawH + 46);
 
     ctx.save();
-    ctx.translate(28, padT + drawH / 2);
+    ctx.translate(38, padT + drawH / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(`Largura: ${chapaH} mm`, 0, 0);
+    ctx.font = '800 26px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillText(`◀  LARGURA: ${chapaH} mm  ▶`, 0, 0);
     ctx.restore();
 
-    // Legenda inferior
+    // Barra de Legenda Arco-Íris na base (guia visual imediato do vermelho ao violeta)
+    const barY = totalH - 68;
+    const barX = padL;
+    const barW = Math.min(640, drawW * 0.46);
+    const barH = 18;
+
+    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    RAINBOW_STOPS.forEach((rgb, i) => {
+      grad.addColorStop(i / (RAINBOW_STOPS.length - 1), `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+    });
+    ctx.fillStyle = grad;
+    roundRect(ctx, barX, barY, barW, barH, 9);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px Inter, Segoe UI, system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.font = '500 12px Inter, Segoe UI, system-ui, sans-serif';
-    ctx.fillStyle = '#f43f5e';
-    ctx.fillText('● Linha Vermelha: Estágio 1 (Tiras de ponta a ponta)', padL, totalH - 14);
-    ctx.fillStyle = '#facc15';
-    ctx.fillText('● Linha Amarela: Estágio 2 (Destopo)', padL + 360, totalH - 14);
-    ctx.fillStyle = '#34d399';
-    ctx.fillText('■ Verde Tracejado: Sobra Limpa Aproveitável', padL + 640, totalH - 14);
+    ctx.textBaseline = 'top';
+    ctx.fillText(`ORDEM DE CORTE:  1º Vermelho  ➜  ${Math.max(1, totalCortes)}º Violeta`, barX, barY + 26);
+
+    ctx.font = '700 19px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.fillText('━━ Estágio 1 (Tira)    ┅┅ Estágio 2 (Destopo)    ▢ Verde: Sobra    ┅ Preta na peça: Fita', barX + barW + 34, barY + 2);
 
     return { sobras, aprovPct: Number(aprovPct) };
   }
 
+  function drawCutBadge(ctx, cx, cy, num, color, radius, doubleRing) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    if (doubleRing) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 ${Math.round(radius * 1.02)}px Inter, Segoe UI, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), cx, cy + 1);
+    ctx.restore();
+  }
+
   /**
-   * Gera uma ÚNICA imagem PNG unificada contendo TODAS as chapas desenhadas +
-   * Roteiro completo de corte (Estágio 1 e Estágio 2) para envio direto no WhatsApp.
+   * Gera uma ÚNICA imagem PNG unificada (alta legibilidade no celular) contendo
+   * TODAS as chapas desenhadas + Roteiro arco-íris passo a passo (Fase 1 e Fase 2).
    */
   function renderGuiaCompletoCanvas(canvas, result, opts = {}) {
     const {
@@ -692,13 +857,13 @@
       const c1 = cortes.filter((c) => c.estagio === 1);
       const c2 = cortes.filter((c) => c.estagio === 2);
       const maxRows = Math.max(c1.length || 1, c2.length || 1);
-      sheetGuideHeights.push(62 + maxRows * 22 + 18);
+      sheetGuideHeights.push(106 + maxRows * 38 + 26);
     }
 
-    const width = sheetCanvases[0] ? sheetCanvases[0].width : 1440;
-    const headerH = 104;
-    const footerH = 74;
-    const gapBetweenSheets = 28;
+    const width = sheetCanvases[0] ? sheetCanvases[0].width : 1754;
+    const headerH = 126;
+    const footerH = 92;
+    const gapBetweenSheets = 36;
 
     let totalH = headerH + footerH;
     for (let i = 0; i < totalChapas; i++) {
@@ -709,115 +874,123 @@
     canvas.height = totalH;
     const ctx = canvas.getContext('2d');
 
-    // Fundo geral
-    ctx.fillStyle = '#070b14';
+    ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(0, 0, width, totalH);
 
     // Cabeçalho unificado
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, width, headerH);
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, headerH);
-    ctx.lineTo(width, headerH);
-    ctx.stroke();
 
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '800 26px Inter, Segoe UI, system-ui, sans-serif';
-    ctx.fillText('EMBU FERRAGENS & MADEIRAS — GUIA DO PLANO DE CORTE', 40, 42);
+    ctx.font = '800 34px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('EMBU FERRAGENS & MADEIRAS — GUIA OFICIAL DO PLANO DE CORTE', 40, 48);
 
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '600 16px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 22px Inter, Segoe UI, system-ui, sans-serif';
     ctx.fillText(
-      `Cliente: ${cliente}  |  Material: ${result.material}  |  ${totalChapas} chapa(s)  |  ${result.totalPecas} peças  |  Aproveitamento: ${result.aprovGlobal.toFixed(1)}%`,
+      `Cliente: ${cliente}  |  ${result.material}  |  ${totalChapas} chapa(s)  |  ${result.totalPecas} peças  |  ${result.aprovGlobal.toFixed(1)}% útil`,
       40,
-      72
+      86
     );
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '500 18px Inter, Segoe UI, system-ui, sans-serif';
     ctx.fillText(
-      `Máquina: ${seccionadora} • Chapa ${result.chapaW}×${result.chapaH}mm • Serra ${result.kerf}mm • Refilo ${result.refilo}mm • Fita: ${result.fitaMetros.toFixed(1)}m`,
+      `Seccionadora ${seccionadora} • Chapa ${result.chapaW}×${result.chapaH}mm • Serra ${result.kerf}mm • Refilo ${result.refilo}mm • Fita ${result.fitaMetros.toFixed(1)}m`,
       40,
-      93
+      114
     );
 
-    // Desenha cada chapa + seu roteiro de cortes
-    let curY = headerH + 16;
+    // Desenha cada chapa + seu roteiro arco-íris
+    let curY = headerH + 20;
     for (let i = 0; i < totalChapas; i++) {
       const sCanvas = sheetCanvases[i];
       ctx.drawImage(sCanvas, 0, curY);
       curY += sCanvas.height;
 
-      // Bloco de roteiro da serra para esta chapa
       const gH = sheetGuideHeights[i];
       const cortes = result.cortesPorChapa[i] || [];
+      const totalC = cortes.length;
       const c1 = cortes.filter((c) => c.estagio === 1);
       const c2 = cortes.filter((c) => c.estagio === 2);
 
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(40, curY + 6, width - 80, gH - 12);
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(40, curY + 6, width - 80, gH - 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(36, curY + 8, width - 72, gH - 16);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, curY + 8, width - 72, gH - 16);
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 16px Inter, Segoe UI, system-ui, sans-serif';
-      ctx.fillText(`ROTEIRO DA SERRA — CHAPA #${i + 1} (${cortes.length} cortes na ${seccionadora})`, 60, curY + 32);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 24px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillText(`ROTEIRO DE CORTE EM ARCO-ÍRIS — CHAPA #${i + 1} (${totalC} cortes)`, 62, curY + 46);
 
-      const col1X = 60;
-      const col2X = Math.floor(width / 2) + 20;
+      const col1X = 62;
+      const col2X = Math.floor(width / 2) + 24;
 
-      ctx.fillStyle = '#fda4af';
-      ctx.font = '700 14px Inter, Segoe UI, system-ui, sans-serif';
-      ctx.fillText('FASE 1 — Tiras Longitudinais (Ponta a Ponta):', col1X, curY + 56);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '800 20px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillText('FASE 1 — Tiras Longitudinais (Ponta a Ponta):', col1X, curY + 82);
 
-      ctx.fillStyle = '#fde047';
-      ctx.fillText('FASE 2 — Destopos nas Tiras:', col2X, curY + 56);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText('FASE 2 — Destopos nas Tiras:', col2X, curY + 82);
 
-      ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
-      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 20px Inter, Segoe UI, system-ui, sans-serif';
       if (c1.length === 0) {
-        ctx.fillText('• Faixa única na altura útil da chapa', col1X, curY + 78);
+        ctx.fillStyle = '#475569';
+        ctx.fillText('• Faixa única na altura útil da chapa', col1X, curY + 120);
       } else {
         c1.forEach((c, idx) => {
-          ctx.fillText(`• Passo ${c.ordem}: Corte horizontal em Y = ${c.y1} mm`, col1X, curY + 78 + idx * 22);
+          const rowY = curY + 118 + idx * 38;
+          const col = getRainbowCutColor(c.ordem, totalC);
+          drawCutBadge(ctx, col1X + 16, rowY - 6, c.ordem, col, 15, true);
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = '700 20px Inter, Segoe UI, system-ui, sans-serif';
+          ctx.fillText(`Corte horizontal em Y = ${c.y1} mm`, col1X + 44, rowY);
         });
       }
 
       if (c2.length === 0) {
-        ctx.fillText('• Sem destopos adicionais', col2X, curY + 78);
+        ctx.fillStyle = '#475569';
+        ctx.fillText('• Sem destopos adicionais', col2X, curY + 120);
       } else {
         c2.forEach((c, idx) => {
-          ctx.fillText(
-            `• Passo ${c.ordem}: Destopar em X = ${c.x1} mm (faixa Y=${c.y1}–${c.y2} mm)`,
-            col2X,
-            curY + 78 + idx * 22
-          );
+          const rowY = curY + 118 + idx * 38;
+          const col = getRainbowCutColor(c.ordem, totalC);
+          drawCutBadge(ctx, col2X + 16, rowY - 6, c.ordem, col, 15, false);
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = '700 20px Inter, Segoe UI, system-ui, sans-serif';
+          ctx.fillText(`Destopar em X = ${c.x1} mm  (faixa Y = ${c.y1}–${c.y2} mm)`, col2X + 44, rowY);
         });
       }
 
-      curY += gH + gapBetweenSheets - 12;
+      curY += gH + gapBetweenSheets - 16;
     }
 
-    // Rodapé com aviso de confirmação de preços
+    // Rodapé institucional
     const footY = totalH - footerH;
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, footY, width, footerH);
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = '700 14px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#fde047';
+    ctx.font = '700 20px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     ctx.fillText(
-      '⚠ AVISO: Plano de corte gratuito. Os preços de MDF, corte, fita e frete são estimados e devem ser confirmados no atendimento da loja.',
+      '⚠ AVISO: Plano de corte gratuito. Os preços de MDF, corte, fita e frete devem ser confirmados no atendimento da loja.',
       40,
-      footY + 28
+      footY + 36
     );
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 13px Inter, Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 18px Inter, Segoe UI, system-ui, sans-serif';
     ctx.fillText(
       'Embu Ferragens e Madeiras • WhatsApp: (11) 95281-1775 • Rua Augusto de Almeida Batista, 1942 — Embu das Artes - SP • www.embuferragens.com.br',
       40,
-      footY + 54
+      footY + 70
     );
 
     return canvas;
@@ -961,6 +1134,7 @@
     sequenciaCortes,
     retangulosMaximais,
     selecionarSemSobreposicao,
+    getRainbowCutColor,
     renderChapaCanvas,
     renderGuiaCompletoCanvas,
     explodirMovelParametrico,

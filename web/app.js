@@ -378,19 +378,72 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btnGoMapa">📐 Ver Plano de Corte Grátis</button>
-            <button class="btn btn-secondary btn-sm" id="btnGoRoteiro">🪚 Roteiro da Serra</button>
+            <button class="btn btn-primary btn-sm" id="btnGoFullscreen">🔍 Ver em Tela Cheia</button>
+            <button class="btn btn-secondary btn-sm" id="btnGoMapa">📐 Mapa &amp; Roteiro</button>
             <button class="btn btn-secondary btn-sm" id="btnGoCheckout">📲 Enviar no WhatsApp →</button>
           </div>
         </div>
       </div>`;
+    document.getElementById('btnGoFullscreen')?.addEventListener('click', () => openFullscreenViewer(0));
     document.getElementById('btnGoMapa')?.addEventListener('click', () => switchTab('mapa'));
-    document.getElementById('btnGoRoteiro')?.addEventListener('click', () => switchTab('roteiro'));
     document.getElementById('btnGoCheckout')?.addEventListener('click', () => switchTab('checkout'));
   }
 
+  /**
+   * Renderiza a lista de cortes em arco-íris (Vermelho -> Violeta) para ser usada
+   * no card do mapa, na aba Roteiro e dentro do visualizador em Tela Cheia.
+   */
+  function renderRainbowCutListHtml(cortes, twoCols = false) {
+    const total = cortes.length;
+    const c1 = cortes.filter((c) => c.estagio === 1);
+    const c2 = cortes.filter((c) => c.estagio === 2);
+
+    const makeItem = (c, isStage1) => {
+      const color = window.EmbuSolver.getRainbowCutColor(c.ordem, total);
+      const label = isStage1
+        ? `Corte horizontal em <b>Y = ${c.y1} mm</b>`
+        : `Destopar em <b>X = ${c.x1} mm</b> <span style="color:var(--text-muted);">(Y=${c.y1}–${c.y2})</span>`;
+      const pill = isStage1 ? 'Tira' : 'Destopo';
+      return `<li class="cut-item" style="border-left:4px solid ${color};">
+        <span class="cut-badge-rainbow" style="background:${color};">${c.ordem}</span>
+        <span>${label}</span>
+        <span class="cut-stage-pill">${pill}</span>
+      </li>`;
+    };
+
+    const fase1Html = `
+      <div>
+        <div class="roteiro-group-label">━━ Fase 1: Tiras Longitudinais (Ponta a Ponta)</div>
+        <ul class="cut-list">
+          ${c1.length === 0 ? `<li class="cut-item">Faixa única na altura útil da chapa</li>` : c1.map((c) => makeItem(c, true)).join('')}
+        </ul>
+      </div>`;
+
+    const fase2Html = `
+      <div>
+        <div class="roteiro-group-label">┅┅ Fase 2: Destopos nas Tiras</div>
+        <ul class="cut-list">
+          ${c2.length === 0 ? `<li class="cut-item">Sem destopos adicionais</li>` : c2.map((c) => makeItem(c, false)).join('')}
+        </ul>
+      </div>`;
+
+    return twoCols ? `<div class="grid-2">${fase1Html}${fase2Html}</div>` : `${fase1Html}${fase2Html}`;
+  }
+
+  function renderRainbowLegendHtml(totalCortesExemplo = null) {
+    const endTxt = totalCortesExemplo ? `${totalCortesExemplo}º Violeta` : 'Último: Violeta';
+    return `
+      <div class="rainbow-legend">
+        <span style="font-weight:800;color:#fca5a5;">🌈 Guia Arco-Íris:</span>
+        <span style="font-weight:700;color:#f87171;">1º Vermelho</span>
+        <div class="rainbow-bar"></div>
+        <span style="font-weight:700;color:#c4b5fd;">${endTxt}</span>
+        <span style="color:var(--text-muted);font-size:0.8rem;">Siga as cores na ordem 1, 2, 3… • Toque em qualquer chapa para <b>Tela Cheia + Zoom</b></span>
+      </div>`;
+  }
+
   // =========================================================
-  // ABA 2: MAPA DO CORTE
+  // ABA 2: MAPA DO CORTE + ROTEIRO INTEGRADO
   // =========================================================
 
   function renderMapaTab() {
@@ -432,16 +485,19 @@
       kpiHtml +
       `<div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <div style="font-weight:700;color:#6ee7b7;font-size:0.96rem;">🆓 Plano de Corte Liberado Gratuitamente</div>
-          <div style="font-size:0.84rem;color:var(--text-muted);">Baixe o guia completo (todas as chapas + roteiro da serra) em uma única imagem PNG ou envie direto no WhatsApp da loja.</div>
+          <div style="font-weight:700;color:#6ee7b7;font-size:0.98rem;">🆓 Mapa &amp; Roteiro Liberados — Otimizado para Celular e Oficina</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Abra em <b>Tela Cheia</b> para passar de página deslizando o dedo e dar zoom, ou baixe a imagem PNG em alta resolução.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="btnDlGuiaFromMapa">📥 Baixar Guia Completo (PNG)</button>
-          <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoZapFromMapa">📲 Enviar com Imagem no WhatsApp →</button>
+          <button class="btn btn-primary btn-sm" id="btnOpenFsFromMapa">🔍 Tela Cheia (Passar Páginas)</button>
+          <button class="btn btn-secondary btn-sm" id="btnDlGuiaFromMapa">📥 Baixar Guia Completo (PNG)</button>
+          <button class="btn btn-whatsapp btn-sm" style="width:auto;" id="btnGoZapFromMapa">📲 WhatsApp →</button>
         </div>
-      </div>
-      <div id="chapasCanvasList"></div>`;
+      </div>` +
+      renderRainbowLegendHtml() +
+      `<div id="chapasCanvasList"></div>`;
 
+    document.getElementById('btnOpenFsFromMapa')?.addEventListener('click', () => openFullscreenViewer(0));
     document.getElementById('btnDlGuiaFromMapa')?.addEventListener('click', () => {
       const tmp = gerarCanvasGuiaAtual();
       downloadCanvasPng(tmp, 'guia_plano_de_corte_embu.png');
@@ -451,17 +507,29 @@
     const listEl = document.getElementById('chapasCanvasList');
 
     r.chapas.forEach((ch, idx) => {
+      const cortes = r.cortesPorChapa[idx] || [];
       const card = document.createElement('div');
       card.className = 'chapa-card';
       card.innerHTML = `
         <div class="card-header">
           <div>
-            <div class="card-title">📦 Chapa #${idx + 1} — ${escapeHtml(r.material)} (${r.chapaW} × ${r.chapaH} mm)</div>
+            <div class="card-title">📦 Chapa #${idx + 1} de ${r.chapas.length} — ${escapeHtml(r.material)} (${r.chapaW} × ${r.chapaH} mm)</div>
             <div class="card-subtitle" id="chapaMeta_${idx}">Renderizando...</div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btnDlChapa_${idx}">📥 Baixar PNG (Chapa #${idx + 1})</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnFsChapa_${idx}">🔍 Tela Cheia</button>
+            <button class="btn btn-secondary btn-sm" id="btnDlChapa_${idx}">📥 Baixar PNG</button>
+          </div>
         </div>
-        <canvas class="chapa-canvas" id="canvasChapa_${idx}"></canvas>`;
+        <div class="mapa-roteiro-split">
+          <div>
+            <canvas class="chapa-canvas" id="canvasChapa_${idx}" title="Clique para abrir em Tela Cheia com Zoom"></canvas>
+          </div>
+          <div class="roteiro-inline-box">
+            <div style="font-weight:800;color:#ffffff;font-size:0.92rem;margin-bottom:8px;">🌈 Ordem de Corte — Chapa #${idx + 1} (${cortes.length} cortes)</div>
+            ${renderRainbowCutListHtml(cortes, false)}
+          </div>
+        </div>`;
       listEl.appendChild(card);
 
       const canvas = document.getElementById(`canvasChapa_${idx}`);
@@ -474,19 +542,132 @@
         totalChapas: r.chapas.length,
         materialNome: r.material,
         retalhoMin: state.retalhoMin,
-        cortes: r.cortesPorChapa[idx],
+        cortes,
       });
 
       const maiorSobra = meta.sobras[0];
       const sobraTxt = maiorSobra
         ? ` | Maior Sobra Limpa: ${maiorSobra.w} × ${maiorSobra.h} mm (${((maiorSobra.w * maiorSobra.h) / 1_000_000).toFixed(3)} m²)`
         : '';
-      document.getElementById(`chapaMeta_${idx}`).textContent = `Aproveitamento: ${meta.aprovPct.toFixed(1)}% | Cortes: ${r.cortesPorChapa[idx].length}${sobraTxt}`;
+      document.getElementById(`chapaMeta_${idx}`).textContent = `Aproveitamento: ${meta.aprovPct.toFixed(1)}% | Cortes: ${cortes.length}${sobraTxt}`;
 
+      canvas.addEventListener('click', () => openFullscreenViewer(idx));
+      document.getElementById(`btnFsChapa_${idx}`).addEventListener('click', () => openFullscreenViewer(idx));
       document.getElementById(`btnDlChapa_${idx}`).addEventListener('click', () => {
         downloadCanvasPng(canvas, `plano_corte_embu_chapa_${idx + 1}.png`);
       });
     });
+  }
+
+  // =========================================================
+  // VISUALIZADOR TELA CHEIA COM PAGINAÇÃO, SWIPE E ZOOM
+  // =========================================================
+
+  const fsState = {
+    open: false,
+    page: 0,
+    zoom: 1,
+    showGuide: true,
+    touchStartX: 0,
+    touchStartY: 0,
+  };
+
+  function openFullscreenViewer(pageIdx = 0) {
+    if (!state.result || !state.result.chapas.length) {
+      toast('Otimize um plano de corte primeiro.', true);
+      return;
+    }
+    fsState.open = true;
+    fsState.page = Math.max(0, Math.min(pageIdx, state.result.chapas.length - 1));
+    fsState.zoom = 1;
+    const modal = document.getElementById('fullscreenViewer');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderFullscreenPage();
+  }
+
+  function closeFullscreenViewer() {
+    fsState.open = false;
+    const modal = document.getElementById('fullscreenViewer');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function renderFullscreenPage() {
+    if (!state.result) return;
+    const r = state.result;
+    const total = r.chapas.length;
+    const idx = fsState.page;
+    const ch = r.chapas[idx];
+    const cortes = r.cortesPorChapa[idx] || [];
+
+    document.getElementById('fsTitle').textContent = `Chapa #${idx + 1} de ${total} — ${r.material}`;
+    document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm • ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) • Zoom ${Math.round(fsState.zoom * 100)}%`;
+
+    const canvas = document.getElementById('fsCanvas');
+    window.EmbuSolver.renderChapaCanvas(canvas, ch, {
+      chapaW: r.chapaW,
+      chapaH: r.chapaH,
+      refilo: r.refilo,
+      kerf: r.kerf,
+      chapaIdx: idx + 1,
+      totalChapas: total,
+      materialNome: r.material,
+      retalhoMin: state.retalhoMin,
+      cortes,
+    });
+
+    applyFullscreenZoom();
+
+    // Roteiro arco-íris sincronizado abaixo do desenho
+    const guidePanel = document.getElementById('fsGuidePanel');
+    const toggleBtn = document.getElementById('fsToggleGuide');
+    guidePanel.style.display = fsState.showGuide ? 'block' : 'none';
+    if (toggleBtn) toggleBtn.textContent = fsState.showGuide ? '🪚 Ocultar Roteiro' : '🪚 Mostrar Roteiro';
+    if (fsState.showGuide) {
+      guidePanel.innerHTML =
+        `<div style="font-weight:800;color:#ffffff;font-size:0.98rem;margin-bottom:10px;">🌈 Roteiro de Corte — Chapa #${idx + 1} (${escapeHtml(state.config.seccionadora_modelo)})</div>` +
+        renderRainbowLegendHtml(cortes.length) +
+        renderRainbowCutListHtml(cortes, true);
+    }
+
+    // Paginação (botões e indicadores)
+    const prevBtn = document.getElementById('fsPrev');
+    const nextBtn = document.getElementById('fsNext');
+    if (prevBtn) prevBtn.disabled = idx <= 0;
+    if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+    const dotsEl = document.getElementById('fsPageDots');
+    if (dotsEl) {
+      dotsEl.innerHTML = r.chapas
+        .map(
+          (_, i) =>
+            `<button class="fs-page-dot ${i === idx ? 'active' : ''}" data-fs-page="${i}">Chapa ${i + 1}</button>`
+        )
+        .join('');
+    }
+  }
+
+  function applyFullscreenZoom() {
+    const canvas = document.getElementById('fsCanvas');
+    const wrap = document.getElementById('fsCanvasWrap');
+    if (!canvas || !wrap) return;
+    if (fsState.zoom <= 1) {
+      canvas.style.width = '100%';
+      canvas.style.maxWidth = '100%';
+      wrap.style.justifyContent = 'center';
+    } else {
+      canvas.style.width = `${Math.round(fsState.zoom * 100)}%`;
+      canvas.style.maxWidth = 'none';
+      wrap.style.justifyContent = 'flex-start';
+    }
+    const r = state.result;
+    if (r) {
+      const cortes = r.cortesPorChapa[fsState.page] || [];
+      document.getElementById('fsSubtitle').textContent = `${r.chapaW}×${r.chapaH} mm • ${cortes.length} cortes (Vermelho 1º → Violeta ${cortes.length}º) • Zoom ${Math.round(fsState.zoom * 100)}%`;
+    }
   }
 
   function gerarCanvasGuiaAtual(targetCanvas = null) {
@@ -524,7 +705,7 @@
   }
 
   // =========================================================
-  // ABA 3: ROTEIRO DA SECCIONADORA
+  // ABA 3: ROTEIRO DA SECCIONADORA (ARCO-ÍRIS SINCRONIZADO)
   // =========================================================
 
   function renderRoteiroTab() {
@@ -551,48 +732,32 @@
     }
 
     const r = state.result;
-    let html = `<div class="card"><div class="card-title" style="margin-bottom:4px;">🪚 Sequência de Cortes de 2 Estágios — ${escapeHtml(state.config.seccionadora_modelo)}</div><div class="card-subtitle">Primeiro corte no comprimento (${r.chapaW} mm) • Serra ${r.kerf} mm • Refilo ${r.refilo} mm nas peças de borda.</div></div>`;
+    let html =
+      `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="card-title" style="margin-bottom:4px;">🪚 Sequência de Cortes de 2 Estágios — ${escapeHtml(state.config.seccionadora_modelo)}</div>
+          <div class="card-subtitle">Primeiro corte no comprimento (${r.chapaW} mm) • Serra ${r.kerf} mm • Refilo ${r.refilo} mm • Cores do arco-íris sincronizadas com o desenho.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnOpenFsFromRoteiro">🔍 Abrir Mapa + Roteiro em Tela Cheia</button>
+      </div>` + renderRainbowLegendHtml();
 
     r.chapas.forEach((_, idx) => {
-      const cortes = r.cortesPorChapa[idx];
-      const c1 = cortes.filter((c) => c.estagio === 1);
-      const c2 = cortes.filter((c) => c.estagio === 2);
-
+      const cortes = r.cortesPorChapa[idx] || [];
       html += `
         <div class="card">
-          <div class="card-title" style="margin-bottom:14px;">🏷️ Chapa #${idx + 1} (${cortes.length} passadas de lâmina)</div>
-          <div class="grid-2">
-            <div>
-              <div style="font-weight:700;color:#fda4af;margin-bottom:8px;">Fase 1: Tiras Longitudinais (Ponta a Ponta)</div>
-              <ul class="cut-list">
-                ${
-                  c1.length === 0
-                    ? `<li class="cut-item">Faixa única na altura útil da chapa</li>`
-                    : c1
-                        .map(
-                          (c) =>
-                            `<li class="cut-item"><span class="cut-badge s1">${c.ordem}</span><span>Corte longitudinal em <b>Y = ${c.y1} mm</b></span></li>`
-                        )
-                        .join('')
-                }
-              </ul>
-            </div>
-            <div>
-              <div style="font-weight:700;color:#fde047;margin-bottom:8px;">Fase 2: Destopos nas Tiras</div>
-              <ul class="cut-list">
-                ${c2
-                  .map(
-                    (c) =>
-                      `<li class="cut-item"><span class="cut-badge s2">${c.ordem}</span><span>Destopar em <b>X = ${c.x1} mm</b> (faixa Y=${c.y1} a ${c.y2} mm)</span></li>`
-                  )
-                  .join('')}
-              </ul>
-            </div>
+          <div class="card-header">
+            <div class="card-title">🏷️ Chapa #${idx + 1} (${cortes.length} passadas de lâmina)</div>
+            <button class="btn btn-secondary btn-sm" data-rot-fs="${idx}">🔍 Ver Chapa #${idx + 1} em Tela Cheia</button>
           </div>
+          ${renderRainbowCutListHtml(cortes, true)}
         </div>`;
     });
 
     container.innerHTML = html;
+    document.getElementById('btnOpenFsFromRoteiro')?.addEventListener('click', () => openFullscreenViewer(0));
+    container.querySelectorAll('[data-rot-fs]').forEach((btn) => {
+      btn.addEventListener('click', () => openFullscreenViewer(Number(btn.dataset.rotFs)));
+    });
   }
 
   // =========================================================
@@ -1385,6 +1550,101 @@
     document.getElementById('btnCloseAdmin')?.addEventListener('click', closeAdminModal);
     document.getElementById('adminModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'adminModal') closeAdminModal();
+    });
+
+    // Fullscreen Viewer Events (Paginação, Zoom, Teclado e Swipe no Celular)
+    document.getElementById('fsClose')?.addEventListener('click', closeFullscreenViewer);
+    document.getElementById('fsPrev')?.addEventListener('click', () => {
+      if (fsState.page > 0) {
+        fsState.page -= 1;
+        fsState.zoom = 1;
+        renderFullscreenPage();
+      }
+    });
+    document.getElementById('fsNext')?.addEventListener('click', () => {
+      if (state.result && fsState.page < state.result.chapas.length - 1) {
+        fsState.page += 1;
+        fsState.zoom = 1;
+        renderFullscreenPage();
+      }
+    });
+    document.getElementById('fsPageDots')?.addEventListener('click', (e) => {
+      const p = e.target.dataset?.fsPage;
+      if (p !== undefined) {
+        fsState.page = Number(p);
+        fsState.zoom = 1;
+        renderFullscreenPage();
+      }
+    });
+    document.getElementById('fsZoomIn')?.addEventListener('click', () => {
+      fsState.zoom = Math.min(2.6, +(fsState.zoom + 0.35).toFixed(2));
+      applyFullscreenZoom();
+    });
+    document.getElementById('fsZoomOut')?.addEventListener('click', () => {
+      fsState.zoom = Math.max(1, +(fsState.zoom - 0.35).toFixed(2));
+      applyFullscreenZoom();
+    });
+    document.getElementById('fsZoomFit')?.addEventListener('click', () => {
+      fsState.zoom = 1;
+      applyFullscreenZoom();
+    });
+    document.getElementById('fsToggleGuide')?.addEventListener('click', () => {
+      fsState.showGuide = !fsState.showGuide;
+      renderFullscreenPage();
+    });
+    document.getElementById('fsDlSheet')?.addEventListener('click', () => {
+      const canvas = document.getElementById('fsCanvas');
+      downloadCanvasPng(canvas, `plano_corte_embu_chapa_${fsState.page + 1}.png`);
+    });
+    document.getElementById('fsDlAll')?.addEventListener('click', () => {
+      const tmp = gerarCanvasGuiaAtual();
+      downloadCanvasPng(tmp, 'guia_plano_de_corte_embu.png');
+    });
+
+    // Swipe horizontal no celular para passar de página quando zoom = 100%
+    const fsStage = document.getElementById('fsStage');
+    fsStage?.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          fsState.touchStartX = e.touches[0].clientX;
+          fsState.touchStartY = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
+    );
+    fsStage?.addEventListener(
+      'touchend',
+      (e) => {
+        if (!fsState.open || fsState.zoom > 1.05 || !e.changedTouches.length || !state.result) return;
+        const dx = e.changedTouches[0].clientX - fsState.touchStartX;
+        const dy = e.changedTouches[0].clientY - fsState.touchStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0 && fsState.page < state.result.chapas.length - 1) {
+            fsState.page += 1;
+            renderFullscreenPage();
+          } else if (dx > 0 && fsState.page > 0) {
+            fsState.page -= 1;
+            renderFullscreenPage();
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    // Atalhos de teclado na tela cheia (←, →, Esc)
+    document.addEventListener('keydown', (e) => {
+      if (!fsState.open) return;
+      if (e.key === 'Escape') closeFullscreenViewer();
+      else if (e.key === 'ArrowRight' && state.result && fsState.page < state.result.chapas.length - 1) {
+        fsState.page += 1;
+        fsState.zoom = 1;
+        renderFullscreenPage();
+      } else if (e.key === 'ArrowLeft' && fsState.page > 0) {
+        fsState.page -= 1;
+        fsState.zoom = 1;
+        renderFullscreenPage();
+      }
     });
   }
 
